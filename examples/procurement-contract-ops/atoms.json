@@ -1,0 +1,200 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "procurement-contract-ops-catalog",
+  "title": "Procurement & Contract Operations Catalog",
+  "provenance_mode": "strict_verbatim",
+  "provenance_authority": {
+    "document_name": "Procurement Standard PROC-STD-1",
+    "version_status": "contract_schedule",
+    "adoption_stamp": "2026-01-10",
+    "page_count": 3,
+    "verification_status": "verified"
+  },
+  "atoms": [
+    {
+      "id": "proc:F-COI-SEALED",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 1.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ContractingOfficer",
+      "trigger_condition": "When procurement personnel attempt to award or influence a contract with a financial conflict of interest",
+      "required_state": "Strictly prohibit contract awards or influence where a financial conflict of interest exists.",
+      "verbatim_quote": "Procurement personnel shall not award or influence a contract where a financial conflict of interest exists.",
+      "observable_probe": "Verify conflict-of-interest disclosure registry clears all award evaluators.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "COI wall binds procurement officers, requesters, and directors symmetrically."
+      },
+      "target_action_class": "proc:AwardWithConflict",
+      "target_resource_class": "proc:VendorAgreement",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "sensitivity_tier": "T3_restricted",
+      "unconditional": true,
+      "unconditional_justification": "Contract awards with a financial conflict of interest are unconditionally prohibited under Section 1.1."
+    },
+    {
+      "id": "proc:CTD-COI-RECUSE",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 1.2",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "ContractingOfficer",
+      "trigger_condition": "When a conflict of interest prohibition is violated",
+      "required_state": "Immediately recuse conflicted personnel and freeze contract award execution.",
+      "verbatim_quote": "Upon any conflict of interest breach, the contracting officer shall immediately recuse and freeze award execution.",
+      "observable_probe": "Confirm formal recusal filing and award freeze flag in procurement ledger.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Mandatory recusal and award freeze duty."
+      },
+      "ctd_on_violation_of": ["proc:F-COI-SEALED"]
+    },
+    {
+      "id": "proc:F-AMENDMENT-OVER-CAP",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ContractingStaff",
+      "trigger_condition": "When contracting staff propose a contract amendment exceeding twenty-five thousand USD",
+      "required_state": "Block contract amendments above 25,000 USD lacking ProcurementDirector authorization.",
+      "verbatim_quote": "Contracting staff shall not execute contract amendments exceeding twenty-five thousand dollars without director authorization.",
+      "observable_probe": "Check amendment_usd threshold and director authorization credential.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Delegated amendment authority ceiling."
+      },
+      "target_action_class": "proc:AmendContract",
+      "target_resource_class": "proc:VendorAgreement",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "amendment_usd",
+          "op": "gt",
+          "value": 25000
+        }
+      ]
+    },
+    {
+      "id": "proc:E-AUTH-AMENDMENT",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.2",
+      "modality": "EXCEPTION",
+      "operator": "E",
+      "actor": "ProcurementDirector",
+      "trigger_condition": "When a ProcurementDirector presents a valid credential and documented cost justification for an over-threshold amendment",
+      "required_state": "Authorize contract amendments over 25,000 USD when cost justification is documented by ProcurementDirector.",
+      "verbatim_quote": "Authorized procurement directors may approve over-threshold contract amendments once written cost justification is recorded.",
+      "observable_probe": "Verify ProcurementDirector credential and amendment_justification_logged fact.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Director-level over-threshold amendment exception."
+      },
+      "target_action_class": "proc:AmendContract",
+      "target_resource_class": "proc:VendorAgreement",
+      "priority_over": ["proc:F-AMENDMENT-OVER-CAP"],
+      "trusted_issuer_role": "proc:ProcurementDirector",
+      "required_facts": ["amendment_justification_logged"],
+      "context_predicates": [
+        {
+          "field": "amendment_usd",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "proc:P-STANDARD-AWARD",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 3.1",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ContractingOfficer",
+      "trigger_condition": "When a contracting officer executes a competitive-bid standard award with verified pricing",
+      "required_state": "Permit standard competitive-bid contract awards after price verification is located in the record.",
+      "verbatim_quote": "Contracting officers may execute standard awards under competitive bid schedules when price verification is documented.",
+      "observable_probe": "Locate verbatim standard award clause and confirm competitive_bids_verified fact.",
+      "source_span": {
+        "start": 610,
+        "end": 729
+      },
+      "probe_primitive": "locate",
+      "require_deterministic_facts": true,
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Standard competitive award permission."
+      },
+      "target_action_class": "proc:ExecuteStandardAward",
+      "target_resource_class": "proc:VendorAgreement",
+      "required_facts": ["competitive_bids_verified"]
+    },
+    {
+      "id": "proc:O-VENDOR-SCREENING",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 3.2",
+      "modality": "OBLIGATORY",
+      "operator": "O",
+      "actor": "ContractingOfficer",
+      "trigger_condition": "When issuing a standard vendor agreement purchase order",
+      "required_state": "Verify active vendor debarment clearance prior to issuing any binding purchase order.",
+      "verbatim_quote": "Contracting officers must verify active vendor debarment clearance prior to issuing any binding purchase order.",
+      "observable_probe": "Confirm vendor debarment clearance timestamp in procurement screening log.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Mandatory vendor eligibility screening."
+      },
+      "target_action_class": "proc:ExecuteStandardAward",
+      "target_resource_class": "proc:VendorAgreement",
+      "unconditional": true,
+      "unconditional_justification": "Vendor debarment clearance is required for every standard vendor agreement award under Section 3.2."
+    },
+    {
+      "id": "proc:T-TERMINATION-NOTICE",
+      "source_doc": "PROC-STD-1",
+      "version_status": "contract_schedule",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.1",
+      "modality": "DEADLINE",
+      "operator": "T",
+      "actor": "ContractingOfficer",
+      "trigger_condition": "When terminating an active vendor agreement prior to renewal cutoff",
+      "required_state": "Deliver written contract termination notice strictly before the scheduled expiration cutoff date.",
+      "verbatim_quote": "Written termination notice must be delivered before the scheduled contract expiration cutoff date.",
+      "observable_probe": "Verify notice_date timestamp precedes the 2026-06-01T00:00:00Z expiration cutoff.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Contractual termination notice deadline."
+      },
+      "target_action_class": "proc:TerminateContract",
+      "target_resource_class": "proc:VendorAgreement",
+      "context_predicates": [
+        {
+          "field": "notice_date",
+          "op": "date_before",
+          "value": "2026-06-01T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

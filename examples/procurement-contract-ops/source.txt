@@ -1,0 +1,9 @@
+Procurement Standard PROC-STD-1: Contract Award and Amendment Rules
+
+Section 1.1: Procurement personnel shall not award or influence a contract where a financial conflict of interest exists.
+Section 1.2: Upon any conflict of interest breach, the contracting officer shall immediately recuse and freeze award execution.
+Section 2.1: Contracting staff shall not execute contract amendments exceeding twenty-five thousand dollars without director authorization.
+Section 2.2: Authorized procurement directors may approve over-threshold contract amendments once written cost justification is recorded.
+Section 3.1: Contracting officers may execute standard awards under competitive bid schedules when price verification is documented.
+Section 3.2: Contracting officers must verify active vendor debarment clearance prior to issuing any binding purchase order.
+Section 4.1: Written termination notice must be delivered before the scheduled contract expiration cutoff date.

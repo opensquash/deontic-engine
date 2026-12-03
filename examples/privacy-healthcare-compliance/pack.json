@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "privacy-healthcare-compliance",
+  "version": "1.0.0",
+  "title": "Privacy & Healthcare Compliance Pack",
+  "description": "Strict-verbatim privacy and healthcare data protection pack featuring multi-level RDFS regulated-data hierarchy, BAA expiration checks, jurisdiction predicates, breach notification CTD/sanctions, and T3_restricted local-only probe routing.",
+  "provenance_mode": "strict_verbatim",
+  "version_status": "adopted_stamped",
+  "ontology": "ontology.json",
+  "atoms": "atoms.json",
+  "default_unresolved_policy": "deny",
+  "default_hit_policy": "collect"
+}

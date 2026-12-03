@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      packages: write
+    uses: opensquash/.github/.github/workflows/reusable-release.yml@5671a7f4ec859c9225bd4f605a5e660a89d27a07 # v1.0.0
+    with:
+      tag: ${{ github.ref_name }}
+      entrypoint: "src/cli.ts"
+      binary-name: "deontic"
+      pack-npm: true
+      publish-npm: false
+      push-oci: true
+      oci-image: "ghcr.io/opensquash/deontic-engine"
+      dockerfile-path: "Dockerfile"

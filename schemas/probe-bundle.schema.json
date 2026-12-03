@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deontic-engine.local/schemas/probe-bundle.schema.json",
+  "title": "Decision-Model Probe Bundle",
+  "type": "object",
+  "required": ["schema_version", "kb_hash", "probes"],
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "kb_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generated_at": { "type": "string" },
+    "probes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ProbeSpec" }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ProbePrimitive": {
+      "type": "string",
+      "enum": ["noul", "choice", "score", "locate"]
+    },
+    "SensitivityTier": {
+      "type": "string",
+      "enum": ["T0_public", "T1_internal", "T2_personal", "T3_restricted"]
+    },
+    "AdversarialRisk": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "ProbeRoutingHint": {
+      "type": "string",
+      "enum": ["local_only", "external_allowed"]
+    },
+    "ProbeRubric": {
+      "type": "object",
+      "required": ["min", "max", "pass_threshold"],
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "pass_threshold": { "type": "number" },
+        "scale_labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProbeSpec": {
+      "type": "object",
+      "required": [
+        "probe_id",
+        "atom_id",
+        "fact_key",
+        "primitive",
+        "question",
+        "high_threshold",
+        "low_threshold",
+        "sensitivity_tier",
+        "adversarial_risk",
+        "require_deterministic_facts",
+        "routing_hint"
+      ],
+      "properties": {
+        "probe_id": { "type": "string", "minLength": 1 },
+        "atom_id": { "type": "string", "minLength": 1 },
+        "fact_key": { "type": "string", "minLength": 1 },
+        "primitive": { "$ref": "#/$defs/ProbePrimitive" },
+        "question": { "type": "string", "minLength": 1 },
+        "high_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "low_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sensitivity_tier": { "$ref": "#/$defs/SensitivityTier" },
+        "adversarial_risk": { "$ref": "#/$defs/AdversarialRisk" },
+        "require_deterministic_facts": { "type": "boolean" },
+        "routing_hint": { "$ref": "#/$defs/ProbeRoutingHint" },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "positive_choices": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rubric": { "$ref": "#/$defs/ProbeRubric" },
+        "source_doc_ref": { "type": "string" },
+        "expected_quote": { "type": "string" },
+        "context_field": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

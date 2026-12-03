@@ -1,0 +1,36 @@
+services:
+  deontic-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - serve
+      - mcp
+      - --packs-root
+      - /app/packs
+      - --http
+      - --host
+      - "0.0.0.0"
+      - --allow-non-loopback
+      - --port
+      - "31346"
+    ports:
+      - "127.0.0.1:31346:31346"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEONTIC_STATE_DIR: "/data"
+    volumes:
+      - deontic_state:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  deontic_state:

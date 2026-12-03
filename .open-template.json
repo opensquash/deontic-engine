@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "archetype": "bun-tool",
+  "templateVersion": "1.0.0",
+  "neutralBrand": false,
+  "options": {
+    "mcp": true,
+    "ui": false,
+    "k8s": false
+  },
+  "managedFiles": [
+    "AGENTS.md",
+    "bunfig.toml",
+    ".mise.toml",
+    "Justfile",
+    ".github/dependabot.yml"
+  ]
+}

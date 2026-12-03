@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "enterprise-ai-governance",
+  "version": "1.0.0",
+  "title": "Enterprise AI Governance Pack",
+  "description": "Strict-verbatim enterprise AI governance policy pack covering regulated data protection, sandbox evaluation dispensations, rollout permissions, incident CTDs, and drift audit deadlines.",
+  "provenance_mode": "strict_verbatim",
+  "version_status": "adopted_stamped",
+  "ontology": "ontology.json",
+  "atoms": "atoms.json",
+  "default_unresolved_policy": "deny",
+  "default_hit_policy": "collect"
+}

@@ -1,0 +1,22 @@
+# deontic-engine
+
+> Zero-dependency TypeScript/ESM policy, counterfactual recovery (what-if), provenance firewall, and stateful rollback-duty (CTD) runtime for AI agents and regulated workflows.
+
+## Index
+
+- [.agents/skills/deontic-engine/SKILL.md](.agents/skills/deontic-engine/SKILL.md): Validate policy packs (YAML DSL or JSON), evaluate agent tool calls against deterministic deontic rules, inspect counterfactual recovery via operator what-if, emit RFC 8785 JCS decision receipts, and run stateful PreToolUse/PostToolUse/Stop hooks or a confined loopback MCP server.
+- [.open-template.json](.open-template.json): Template provenance and managed file manifest
+- [AGENTS.md](AGENTS.md): Canonical contributor and coding-agent instructions
+- [ARCHITECTURE.md](ARCHITECTURE.md): System architecture overview and module boundaries
+- [CHANGELOG.md](CHANGELOG.md): Release history and notable changes
+- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines, DCO, and commit conventions
+- [Dockerfile](Dockerfile): Hardened container build definition
+- [Justfile](Justfile): Operator and developer task runner recipes
+- [LICENSE](LICENSE): Repository software license
+- [README.md](README.md): Repository overview, quickstart, and usage guide
+- [SECURITY.md](SECURITY.md): Vulnerability disclosure policy and security SLAs
+- [compose.yaml](compose.yaml): Hardened local loopback container compose stack
+- [docs/runbooks/operations.md](docs/runbooks/operations.md): Operations Runbook
+- [env.example](env.example): Environment variable template
+- [server.json](server.json): MCP server registry metadata (2025-12-11 schema)
+- [src/cli.ts](src/cli.ts): Primary CLI entrypoint

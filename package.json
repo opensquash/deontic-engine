@@ -1,0 +1,74 @@
+{
+  "name": "deontic-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript/ESM policy, counterfactual recovery (what-if), provenance firewall, and stateful rollback-duty (CTD) runtime for AI agents and regulated workflows.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opensquash/deontic-engine.git"
+  },
+  "homepage": "https://squash.tools/work",
+  "bugs": {
+    "url": "https://github.com/opensquash/deontic-engine/issues"
+  },
+  "keywords": [
+    "policy-engine",
+    "policy-as-code",
+    "deontic-logic",
+    "ai-agents",
+    "mcp",
+    "model-context-protocol",
+    "provenance",
+    "counterfactual",
+    "contrary-to-duty",
+    "zero-dependency",
+    "esm",
+    "typescript"
+  ],
+  "files": [
+    "dist",
+    "packs",
+    "schemas",
+    "examples",
+    "adapters",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./pack": {
+      "types": "./dist/core/pack.d.ts",
+      "import": "./dist/core/pack.js"
+    },
+    "./probes": {
+      "types": "./dist/core/probes.d.ts",
+      "import": "./dist/core/probes.js"
+    },
+    "./rdf": {
+      "types": "./dist/core/turtle.d.ts",
+      "import": "./dist/core/turtle.js"
+    }
+  },
+  "bin": {
+    "deontic": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "typecheck": "bun x --bun --no-install tsc --noEmit",
+    "test": "bun run build && bun test",
+    "demo": "bun run build && bun dist/cli.js demo",
+    "check": "bun run build && bun run typecheck && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "typescript": "^5.9.3"
+  }
+}

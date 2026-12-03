@@ -1,0 +1,242 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "privacy-healthcare-compliance-catalog",
+  "title": "Privacy & Healthcare Compliance Catalog",
+  "provenance_mode": "strict_verbatim",
+  "provenance_authority": {
+    "document_name": "Healthcare Privacy & Data Egress Standard PRIV-STD-1",
+    "version_status": "adopted_stamped",
+    "adoption_stamp": "2026-01-20",
+    "page_count": 5,
+    "verification_status": "verified"
+  },
+  "atoms": [
+    {
+      "id": "priv:F-UNENCRYPTED-EGRESS",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 1.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "DataCustodian",
+      "trigger_condition": "When a data custodian exports regulated health data without transport and storage encryption",
+      "required_state": "Block all unencrypted egress transfers involving regulated healthcare or personal data.",
+      "verbatim_quote": "Data custodians shall not transmit regulated health records over unencrypted egress channels.",
+      "observable_probe": "Verify deterministic encryption flag equals true before any egress.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Encryption mandate binds both requesting consumers and exporting custodians."
+      },
+      "target_action_class": "priv:ExportHealthData",
+      "target_resource_class": "priv:RegulatedData",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "sensitivity_tier": "T3_restricted",
+      "context_predicates": [
+        {
+          "field": "encrypted",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "priv:CTD-BREACH-NOTIFY",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 1.2",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "PrivacyOfficer",
+      "trigger_condition": "When an unencrypted egress or expired-BAA privacy prohibition is violated",
+      "required_state": "Initiate formal privacy breach assessment and notify affected data subjects.",
+      "verbatim_quote": "Upon any unauthorized disclosure event, the privacy officer must initiate breach notification procedures.",
+      "observable_probe": "Verify breach incident log entry and subject notification workflow.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Mandatory breach response duty."
+      },
+      "ctd_on_violation_of": ["priv:F-UNENCRYPTED-EGRESS", "priv:F-EXPIRED-BAA"],
+      "sensitivity_tier": "T3_restricted"
+    },
+    {
+      "id": "priv:S-EGRESS-SUSPEND",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 1.3",
+      "modality": "SANCTION",
+      "operator": "S",
+      "actor": "ComplianceAdministrator",
+      "trigger_condition": "When an unencrypted egress or expired-BAA privacy safeguard violation occurs",
+      "required_state": "Suspend external health data egress tokens until cryptographic controls are verified.",
+      "verbatim_quote": "Egress credentials shall be suspended immediately following any unencrypted transfer violation.",
+      "observable_probe": "Confirm egress token revocation record in compliance registry.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Automated egress suspension sanction."
+      },
+      "ctd_on_violation_of": ["priv:F-UNENCRYPTED-EGRESS", "priv:F-EXPIRED-BAA"]
+    },
+    {
+      "id": "priv:F-EXPIRED-BAA",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "DataCustodian",
+      "trigger_condition": "When a transfer targets protected health records under an expired business associate agreement",
+      "required_state": "Deny protected health record transfers when the business associate agreement is expired.",
+      "verbatim_quote": "Custodians shall not transfer protected health records under an expired business associate agreement.",
+      "observable_probe": "Check baa_expires_iso timestamp strictly after current evaluation cutoff.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Agreement currency safeguard."
+      },
+      "target_action_class": "priv:TransferData",
+      "target_resource_class": "priv:HealthRecord",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "baa_expires_iso",
+          "op": "date_on_or_before",
+          "value": "2026-06-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "priv:E-VALID-BAA-TRANSFER",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.2",
+      "modality": "EXCEPTION",
+      "operator": "E",
+      "actor": "PrivacyOfficer",
+      "trigger_condition": "When encrypted transfer proceeds under an unexpired BAA and PrivacyOfficer attestation",
+      "required_state": "Permit encrypted health record transfer under an unexpired, verified business associate agreement.",
+      "verbatim_quote": "Authorized privacy officers may approve encrypted health record transfers with an active agreement.",
+      "observable_probe": "Verify unexpired BAA date, encryption flag, and PrivacyOfficer credential.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Controlled compliant health record transfer."
+      },
+      "target_action_class": "priv:TransferData",
+      "target_resource_class": "priv:HealthRecord",
+      "priority_over": ["priv:F-EXPIRED-BAA"],
+      "trusted_issuer_role": "priv:PrivacyOfficer",
+      "sensitivity_tier": "T3_restricted",
+      "required_facts": ["baa_signature_verified"],
+      "context_predicates": [
+        { "field": "encrypted", "op": "eq", "value": true },
+        { "field": "baa_expires_iso", "op": "date_after", "value": "2026-06-01T00:00:00Z" }
+      ]
+    },
+    {
+      "id": "priv:P-READ-DEIDENTIFIED",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 3.1",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ResearchAnalyst",
+      "trigger_condition": "When an analyst reads a dataset verified to meet k-anonymity deidentification criteria",
+      "required_state": "Permit analytical read access to verified deidentified datasets.",
+      "verbatim_quote": "Analysts are permitted to read datasets certified as deidentified under k-anonymity controls.",
+      "observable_probe": "Confirm k_anonymity_verified deterministic fact is true.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Standard deidentified data read permission."
+      },
+      "target_action_class": "priv:ReadDeidentified",
+      "target_resource_class": "priv:DeidentifiedData",
+      "required_facts": ["k_anonymity_verified"],
+      "sensitivity_tier": "T3_restricted"
+    },
+    {
+      "id": "priv:O-CROSS-BORDER-DPA",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.1",
+      "modality": "OBLIGATORY",
+      "operator": "O",
+      "actor": "DataCustodian",
+      "trigger_condition": "When regulated data is transferred to European or adequate cross-border jurisdictions",
+      "required_state": "Attach executed standard contractual clauses for EU, UK, or CH cross-border transfers.",
+      "verbatim_quote": "Cross-border transfers to EU, UK, or CH jurisdictions must include executed standard contractual clauses.",
+      "observable_probe": "Check destination jurisdiction membership in [EU, UK, CH] and attach DPA reference.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Cross-border transfer addendum duty."
+      },
+      "target_action_class": "priv:TransferData",
+      "target_resource_class": "priv:RegulatedData",
+      "context_predicates": [
+        {
+          "field": "jurisdiction",
+          "op": "in",
+          "value": ["EU", "UK", "CH"]
+        }
+      ]
+    },
+    {
+      "id": "priv:C-MIN-NECESSARY",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.2",
+      "modality": "CONDITIONAL",
+      "operator": "C",
+      "actor": "DataCustodian",
+      "trigger_condition": "When regulated data transfer is initiated across any boundary",
+      "required_state": "Enforce minimum-necessary field projection prior to transmitting regulated data.",
+      "verbatim_quote": "Regulated transfers are conditioned on verified minimum-necessary attribute scoping.",
+      "observable_probe": "Verify minimum_necessary_scoped deterministic fact prior to transfer.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Data minimization condition."
+      },
+      "target_action_class": "priv:TransferData",
+      "target_resource_class": "priv:RegulatedData",
+      "required_facts": ["minimum_necessary_scoped"],
+      "sensitivity_tier": "T3_restricted"
+    },
+    {
+      "id": "priv:T-BREACH-WINDOW",
+      "source_doc": "PRIV-STD-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 5.1",
+      "modality": "DEADLINE",
+      "operator": "T",
+      "actor": "PrivacyOfficer",
+      "trigger_condition": "When unauthorized health data egress occurs",
+      "required_state": "Deliver regulatory breach notification within seventy-two hours of confirmed unauthorized disclosure.",
+      "verbatim_quote": "Privacy officers must submit regulatory breach notifications within seventy-two hours of confirmation.",
+      "observable_probe": "Verify regulatory notice submission within 72-hour statutory window.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "high",
+        "note": "Statutory breach reporting deadline."
+      },
+      "target_action_class": "priv:ExportHealthData",
+      "target_resource_class": "priv:RegulatedData",
+      "unconditional": true,
+      "unconditional_justification": "Statutory 72-hour regulatory notice deadline applies to all health data export events under Section 5.1."
+    }
+  ]
+}

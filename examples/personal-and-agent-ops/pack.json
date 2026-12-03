@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "personal-and-agent-ops",
+  "version": "1.0.0",
+  "title": "Personal & Sovereign Agent Operations Pack",
+  "description": "Operational-rule sovereign agent and personal safety pack covering secret-echo and smart-home safety interlocks, destructive/egress force_ask gates, T0-T3 sensitivity model routing, untrusted taint escalation, budget thresholds, and quiet hours.",
+  "provenance_mode": "operational_rule",
+  "version_status": "operational_rule",
+  "ontology": "ontology.json",
+  "atoms": "atoms.json",
+  "validators": "validators.json",
+  "default_unresolved_policy": "deny",
+  "default_hit_policy": "collect"
+}

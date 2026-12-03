@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.opensquash/deontic-engine",
+  "description": "Deterministic zero-dependency policy engine with counterfactual what-if recovery, pinned provenance, shell normalization, RFC 8785 JCS receipts, and stateful Contrary-to-Duty hooks.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/opensquash/deontic-engine",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "deontic-engine",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:31346/mcp"
+    }
+  ]
+}

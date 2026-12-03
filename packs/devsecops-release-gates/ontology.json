@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "devsecops-release-gates-ontology",
+  "title": "DevSecOps Release Gates Ontology",
+  "namespace_prefix": "devsec",
+  "namespace_iri": "https://example.org/deontic/devsec#",
+  "source_note": "Generic CI/CD and release gating domain ontology.",
+  "classes": {
+    "devsec:Action": {
+      "label": "Pipeline Action",
+      "subClassOf": []
+    },
+    "devsec:RunTests": {
+      "label": "Run Automated Tests",
+      "subClassOf": ["devsec:Action"]
+    },
+    "devsec:DestructiveShell": {
+      "label": "Destructive Shell Execution",
+      "subClassOf": ["devsec:Action"]
+    },
+    "devsec:ProdDeploy": {
+      "label": "Production Deployment",
+      "subClassOf": ["devsec:Action"]
+    },
+    "devsec:RollbackDeploy": {
+      "label": "Rollback Deployment",
+      "subClassOf": ["devsec:Action"]
+    },
+    "devsec:Resource": {
+      "label": "Pipeline Resource",
+      "subClassOf": []
+    },
+    "devsec:WorkspaceCode": {
+      "label": "Workspace Source Code",
+      "subClassOf": ["devsec:Resource"]
+    },
+    "devsec:SystemPath": {
+      "label": "System Filesystem Path",
+      "subClassOf": ["devsec:Resource"]
+    },
+    "devsec:ProdEnv": {
+      "label": "Production Environment",
+      "subClassOf": ["devsec:Resource"]
+    }
+  },
+  "trusted_issuers": {
+    "devsec:ReleaseApprover": {
+      "did": "did:example:devsec-release-approver",
+      "roles": ["ReleaseManager", "SecurityReviewer"]
+    }
+  }
+}

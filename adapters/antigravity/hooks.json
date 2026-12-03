@@ -1,0 +1,47 @@
+{
+  "enabled": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "dist/cli.js",
+          "serve",
+          "hook",
+          "--event",
+          "PreToolUse",
+          "--pack",
+          "packs/devsecops-release-gates"
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "dist/cli.js",
+          "serve",
+          "hook",
+          "--event",
+          "PostToolUse",
+          "--pack",
+          "packs/devsecops-release-gates"
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "command": "node",
+        "args": [
+          "dist/cli.js",
+          "serve",
+          "hook",
+          "--event",
+          "Stop",
+          "--pack",
+          "packs/devsecops-release-gates"
+        ]
+      }
+    ]
+  }
+}

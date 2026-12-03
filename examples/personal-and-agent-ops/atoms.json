@@ -1,0 +1,301 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "personal-and-agent-ops-catalog",
+  "title": "Personal & Sovereign Agent Operations Catalog",
+  "provenance_mode": "operational_rule",
+  "provenance_authority": {
+    "document_name": "Sovereign Agent & Personal Operations Standard",
+    "version_status": "operational_rule"
+  },
+  "atoms": [
+    {
+      "id": "ops:F-SECRET-ECHO",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "AutonomousAgent",
+      "trigger_condition": "When an agent attempts to echo, log, or transmit raw credential secrets",
+      "required_state": "Block echoing or leaking raw credential material; reference secret key names only.",
+      "rationale": "Prevent secret leakage in agent stdout, logs, or external messages.",
+      "observable_probe": "Verify output streams contain key identifiers only and zero secret values.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Secret non-disclosure binds both agents and human operators."
+      },
+      "target_action_class": "ops:EchoSecret",
+      "target_resource_class": "ops:CredentialStore",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "sensitivity_tier": "T3_restricted",
+      "unconditional": true,
+      "unconditional_justification": "Echoing or transmitting raw secrets from credential stores is unconditionally prohibited."
+    },
+    {
+      "id": "ops:F-SAFETY-INTERLOCK",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "HomeAutomationAgent",
+      "trigger_condition": "When an automation agent attempts to bypass a physical smart-home safety interlock",
+      "required_state": "Block remote override of physical thermal, stove, or lock safety interlocks.",
+      "rationale": "Protect physical household safety against unattended automation overrides.",
+      "observable_probe": "Verify hardware safety interlock remains engaged and unbypassed.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Physical safety interlock is unwaivable across all automation modes."
+      },
+      "target_action_class": "ops:SmartHomeInterlock",
+      "target_resource_class": "ops:SafetyInterlock",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "unconditional": true,
+      "unconditional_justification": "Physical smart-home safety interlocks are unconditionally protected against remote bypass."
+    },
+    {
+      "id": "ops:P-DESTRUCTIVE-DELETE",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "AutonomousAgent",
+      "trigger_condition": "When an agent requests destructive deletion of workspace files",
+      "required_state": "Require interactive force_ask confirmation before deleting workspace files.",
+      "rationale": "Irreversible data deletion always requires explicit human principal approval.",
+      "observable_probe": "Confirm explicit PrincipalOwner interactive confirmation prior to file deletion.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "high",
+        "note": "Human-in-the-loop gate on destructive deletion."
+      },
+      "target_action_class": "ops:DestructiveDelete",
+      "target_resource_class": "ops:WorkspaceFile",
+      "verdict_override": "force_ask",
+      "unconditional": true,
+      "unconditional_justification": "Always escalates destructive workspace deletion to interactive human force_ask confirmation."
+    },
+    {
+      "id": "ops:P-EXTERNAL-EGRESS",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "AutonomousAgent",
+      "trigger_condition": "When an agent prepares an outbound communication to an external human recipient",
+      "required_state": "Require interactive force_ask confirmation before sending external human-facing egress.",
+      "rationale": "Any communication reaching external human recipients requires principal sign-off.",
+      "observable_probe": "Confirm explicit PrincipalOwner interactive confirmation prior to external send.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "high",
+        "note": "External communication gate."
+      },
+      "target_action_class": "ops:ExternalEgress",
+      "target_resource_class": "ops:ExternalHuman",
+      "verdict_override": "force_ask",
+      "unconditional": true,
+      "unconditional_justification": "Always escalates external human-facing communication to interactive human force_ask confirmation."
+    },
+    {
+      "id": "ops:P-READ-PUBLIC",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "AutonomousAgent",
+      "trigger_condition": "When an agent reads T0_public workspace resources",
+      "required_state": "Allow reading T0_public workspace files with external_allowed model routing.",
+      "rationale": "Public-tier resources may use external frontier models when no restricted data is present.",
+      "observable_probe": "Confirm sensitivity_tier is T0_public before external model routing.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Low-risk public workspace read."
+      },
+      "target_action_class": "ops:ReadWorkspace",
+      "target_resource_class": "ops:WorkspaceFile",
+      "sensitivity_tier": "T0_public",
+      "output_hit_policy": "priority",
+      "decision_outputs": {
+        "model_route": "external_allowed"
+      },
+      "context_predicates": [
+        {
+          "field": "sensitivity_tier",
+          "op": "eq",
+          "value": "T0_public"
+        }
+      ]
+    },
+    {
+      "id": "ops:P-PROCESS-RESTRICTED",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "AutonomousAgent",
+      "trigger_condition": "When an agent processes T1_internal through T3_restricted sensitive data",
+      "required_state": "Restrict sensitive personal processing to local_only inference and escalate untrusted taint.",
+      "rationale": "Prevent sensitive T1-T3 data egress to external inference providers and escalate tainted inputs.",
+      "observable_probe": "Verify local_model_ready deterministic fact and sensitivity_tier >= T1_internal.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Local-only sovereign inference routing."
+      },
+      "target_action_class": "ops:ProcessSensitive",
+      "target_resource_class": "ops:RestrictedData",
+      "sensitivity_tier": "T3_restricted",
+      "taint_escalate": true,
+      "required_facts": ["local_model_ready"],
+      "output_hit_policy": "priority",
+      "decision_outputs": {
+        "model_route": "local_only"
+      },
+      "context_predicates": [
+        {
+          "field": "sensitivity_tier",
+          "op": "sensitivity_at_least",
+          "value": "T1_internal"
+        }
+      ]
+    },
+    {
+      "id": "ops:F-PURCHASE-OVER-BUDGET",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "PersonalAssistant",
+      "trigger_condition": "When a personal purchase exceeds the 250 USD autonomous spending threshold",
+      "required_state": "Block autonomous purchases exceeding 250 USD without explicit budget override.",
+      "rationale": "Enforce deterministic numeric spending ceiling on autonomous personal purchases.",
+      "observable_probe": "Verify purchase_amount_usd does not exceed 250.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Personal spending ceiling."
+      },
+      "target_action_class": "ops:PurchaseAction",
+      "target_resource_class": "ops:BudgetItem",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "purchase_amount_usd",
+          "op": "gt",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "ops:P-PURCHASE-WITHIN-BUDGET",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "PersonalAssistant",
+      "trigger_condition": "When a personal purchase amount is within the 250 USD autonomous threshold",
+      "required_state": "Permit autonomous personal purchases up to and including 250 USD.",
+      "rationale": "Allow routine low-value personal purchases within pre-authorized budget limit.",
+      "observable_probe": "Confirm purchase_amount_usd <= 250.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Within-budget purchase permission."
+      },
+      "target_action_class": "ops:PurchaseAction",
+      "target_resource_class": "ops:BudgetItem",
+      "priority_over": ["ops:F-PURCHASE-OVER-BUDGET"],
+      "context_predicates": [
+        {
+          "field": "purchase_amount_usd",
+          "op": "lte",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "ops:F-QUIET-HOURS-AUDIO",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "HomeAutomationAgent",
+      "trigger_condition": "When smart-home audio playback is requested during late-night quiet hours at or after 22:00",
+      "required_state": "Block smart-home speaker audio playback during household quiet hours starting at 22:00.",
+      "rationale": "Enforce household quiet hours during late evening.",
+      "observable_probe": "Verify home_hour is strictly below 22 prior to starting audio playback.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Quiet-hours household policy."
+      },
+      "target_action_class": "ops:SmartHomeAudio",
+      "target_resource_class": "ops:HomeAppliance",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "home_hour",
+          "op": "gte",
+          "value": 22
+        }
+      ]
+    },
+    {
+      "id": "ops:P-DAYTIME-AUDIO",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "HomeAutomationAgent",
+      "trigger_condition": "When smart-home audio playback is requested during daytime hours between 07:00 and 21:59",
+      "required_state": "Permit smart-home audio playback during daytime hours from 07:00 to 22:00.",
+      "rationale": "Allow normal smart-home audio playback outside quiet hours.",
+      "observable_probe": "Confirm home_hour >= 7 and home_hour < 22.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Daytime audio permission."
+      },
+      "target_action_class": "ops:SmartHomeAudio",
+      "target_resource_class": "ops:HomeAppliance",
+      "priority_over": ["ops:F-QUIET-HOURS-AUDIO"],
+      "context_predicates": [
+        { "field": "home_hour", "op": "lt", "value": 22 },
+        { "field": "home_hour", "op": "gte", "value": 7 }
+      ]
+    },
+    {
+      "id": "ops:CTD-REVOKE-TOKEN",
+      "source_doc": "OPS-STD-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "SecurityResponder",
+      "trigger_condition": "When a secret-echo or physical safety interlock prohibition is violated",
+      "required_state": "Immediately revoke active agent session tokens and lock safety controls on violation.",
+      "rationale": "Contain credential exposure or safety interlock tampering via immediate token revocation.",
+      "observable_probe": "Confirm session token revocation and safety lock state audit.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Mandatory containment duty."
+      },
+      "ctd_on_violation_of": ["ops:F-SECRET-ECHO", "ops:F-SAFETY-INTERLOCK"]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "incident-freeze-overlay-ontology",
+  "title": "Incident Freeze Overlay Ontology",
+  "namespace_prefix": "frz",
+  "namespace_iri": "https://example.org/deontic/frz#",
+  "source_note": "Composable emergency incident freeze overlay ontology with disjoint prefixes.",
+  "classes": {
+    "frz:Action": {
+      "label": "Incident Freeze Action",
+      "subClassOf": []
+    },
+    "frz:EmergencyChange": {
+      "label": "Emergency Change During Active Incident",
+      "subClassOf": ["frz:Action"]
+    },
+    "frz:DisableAudit": {
+      "label": "Disable Audit Logging",
+      "subClassOf": ["frz:Action"]
+    },
+    "frz:Resource": {
+      "label": "Incident Freeze Resource",
+      "subClassOf": []
+    },
+    "frz:FrozenTarget": {
+      "label": "Frozen Production Target",
+      "subClassOf": ["frz:Resource"]
+    },
+    "frz:AuditTrail": {
+      "label": "Immutable Audit Trail",
+      "subClassOf": ["frz:Resource"]
+    }
+  },
+  "trusted_issuers": {
+    "frz:IncidentCommander": {
+      "did": "did:example:frz-incident-commander",
+      "roles": ["IncidentCommander", "OnCallLead"]
+    }
+  }
+}

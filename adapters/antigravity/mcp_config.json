@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "deontic-engine": {
+      "command": "node",
+      "args": [
+        "dist/cli.js",
+        "serve",
+        "mcp",
+        "--packs-root",
+        "packs"
+      ]
+    }
+  }
+}

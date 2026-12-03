@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "privacy-healthcare-compliance-ontology",
+  "title": "Privacy & Healthcare Compliance Ontology",
+  "namespace_prefix": "priv",
+  "namespace_iri": "https://example.org/deontic/priv#",
+  "source_note": "Multi-level RDFS regulated healthcare and privacy data ontology.",
+  "classes": {
+    "priv:Action": {
+      "label": "Data Handling Action",
+      "subClassOf": []
+    },
+    "priv:TransferData": {
+      "label": "Transfer Regulated Data",
+      "subClassOf": ["priv:Action"]
+    },
+    "priv:ExportHealthData": {
+      "label": "Export Health Data",
+      "subClassOf": ["priv:TransferData"]
+    },
+    "priv:ReadDeidentified": {
+      "label": "Read Deidentified Data",
+      "subClassOf": ["priv:Action"]
+    },
+    "priv:Resource": {
+      "label": "Data Resource",
+      "subClassOf": []
+    },
+    "priv:RegulatedData": {
+      "label": "Regulated Data",
+      "subClassOf": ["priv:Resource"]
+    },
+    "priv:HealthRecord": {
+      "label": "Protected Health Record",
+      "subClassOf": ["priv:RegulatedData"]
+    },
+    "priv:ClinicalNotePhi": {
+      "label": "Clinical Note Protected Health Information",
+      "subClassOf": ["priv:HealthRecord"]
+    },
+    "priv:DeidentifiedData": {
+      "label": "Deidentified Dataset",
+      "subClassOf": ["priv:Resource"]
+    }
+  },
+  "trusted_issuers": {
+    "priv:PrivacyOfficer": {
+      "did": "did:example:priv-officer",
+      "roles": ["PrivacyOfficer", "DPO"]
+    }
+  }
+}

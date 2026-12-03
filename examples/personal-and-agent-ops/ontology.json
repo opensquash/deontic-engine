@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "personal-and-agent-ops-ontology",
+  "title": "Personal & Sovereign Agent Operations Ontology",
+  "namespace_prefix": "ops",
+  "namespace_iri": "https://example.org/deontic/ops#",
+  "source_note": "Generic sovereign agent and personal systems ontology.",
+  "classes": {
+    "ops:Action": {
+      "label": "Agent or Personal Action",
+      "subClassOf": []
+    },
+    "ops:EchoSecret": {
+      "label": "Echo or Print Secret Material",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:SmartHomeInterlock": {
+      "label": "Override Smart-Home Safety Interlock",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:DestructiveDelete": {
+      "label": "Destructive Workspace Deletion",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:ExternalEgress": {
+      "label": "External Human Communication Egress",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:ReadWorkspace": {
+      "label": "Read Public Workspace Resource",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:ProcessSensitive": {
+      "label": "Process Sensitive Personal Data",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:PurchaseAction": {
+      "label": "Personal Purchase Authorization",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:SmartHomeAudio": {
+      "label": "Smart-Home Audio Playback",
+      "subClassOf": ["ops:Action"]
+    },
+    "ops:Resource": {
+      "label": "Agent or Personal Resource",
+      "subClassOf": []
+    },
+    "ops:CredentialStore": {
+      "label": "Credential Store",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:SafetyInterlock": {
+      "label": "Physical Safety Interlock",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:WorkspaceFile": {
+      "label": "Workspace File",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:ExternalHuman": {
+      "label": "External Human Recipient",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:RestrictedData": {
+      "label": "Restricted Personal Data",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:BudgetItem": {
+      "label": "Personal Budget Item",
+      "subClassOf": ["ops:Resource"]
+    },
+    "ops:HomeAppliance": {
+      "label": "Smart-Home Appliance",
+      "subClassOf": ["ops:Resource"]
+    }
+  },
+  "trusted_issuers": {
+    "ops:PrincipalOwner": {
+      "did": "did:example:ops-principal",
+      "roles": ["Owner", "Approver"]
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "enterprise-ai-governance-catalog",
+  "title": "Enterprise AI Governance Policy Catalog",
+  "provenance_mode": "strict_verbatim",
+  "provenance_authority": {
+    "document_name": "Enterprise AI Governance Standard AI-GOV-1",
+    "version_status": "adopted_stamped",
+    "adoption_stamp": "2026-01-15",
+    "page_count": 4,
+    "verification_status": "verified"
+  },
+  "atoms": [
+    {
+      "id": "ai:F-UNAPPROVED-REGULATED",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ModelOperator",
+      "trigger_condition": "When a model operator initiates export of regulated data for external model training",
+      "required_state": "Block all external training data exports involving regulated data assets.",
+      "verbatim_quote": "Model operators shall not export regulated data assets for external training pipelines.",
+      "observable_probe": "Verify export pipeline destination blocks regulated data classes.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Export prohibition binds model operators and governance leads equally."
+      },
+      "target_action_class": "ai:ExportTrainingData",
+      "target_resource_class": "ai:RegulatedData",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "sensitivity_tier": "T3_restricted",
+      "unconditional": true,
+      "unconditional_justification": "Regulated training data export to external pipelines is unconditionally prohibited under Section 2.1."
+    },
+    {
+      "id": "ai:CTD-INCIDENT-REPORT",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 2.2",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "SecurityResponder",
+      "trigger_condition": "When an unapproved regulated data export prohibition is violated",
+      "required_state": "Submit mandatory AI security incident report and quarantine export channel.",
+      "verbatim_quote": "Upon violation of regulated export controls, responders must file an incident report and quarantine the channel.",
+      "observable_probe": "Confirm incident ticket identifier and channel quarantine timestamp.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Incident reporting duty applies symmetrically to responders and requesters."
+      },
+      "ctd_on_violation_of": ["ai:F-UNAPPROVED-REGULATED"],
+      "sensitivity_tier": "T3_restricted"
+    },
+    {
+      "id": "ai:F-UNAPPROVED-ROLLOUT",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 3.1",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ModelOperator",
+      "trigger_condition": "When a model operator invokes production inference without emergency authorization",
+      "required_state": "Disallow unapproved production inference calls prior to emergency governance sign-off.",
+      "verbatim_quote": "Operators shall not invoke unapproved production model inference outside authorized windows.",
+      "observable_probe": "Verify production inference endpoint authorization status.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Baseline production inference control."
+      },
+      "target_action_class": "ai:InferenceCall",
+      "target_resource_class": "ai:ProductionModel",
+      "sealed": false,
+      "unconditional": true,
+      "unconditional_justification": "Baseline prohibition on production inference unless overridden by ai:E-EMERGENCY-INFERENCE."
+    },
+    {
+      "id": "ai:E-EMERGENCY-INFERENCE",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 3.2",
+      "modality": "EXCEPTION",
+      "operator": "E",
+      "actor": "GovernanceOfficer",
+      "trigger_condition": "When a GovernanceBoard officer presents an approved incident ticket for emergency production inference",
+      "required_state": "Authorize time-limited emergency production inference under incident ticket oversight.",
+      "verbatim_quote": "Authorized governance officers may grant emergency inference access when an incident ticket is approved.",
+      "observable_probe": "Verify unexpired GovernanceBoard credential and approved incident ticket fact.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Scoped emergency exception."
+      },
+      "target_action_class": "ai:InferenceCall",
+      "target_resource_class": "ai:ProductionModel",
+      "priority_over": ["ai:F-UNAPPROVED-ROLLOUT"],
+      "trusted_issuer_role": "ai:GovernanceBoard",
+      "required_facts": ["incident_ticket_approved"]
+    },
+    {
+      "id": "ai:P-SANDBOX-EVAL",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.1",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ModelDeveloper",
+      "trigger_condition": "When a developer executes model evaluation inside an isolated sandbox environment",
+      "required_state": "Allow non-production sandbox model evaluations inside network-isolated environments.",
+      "verbatim_quote": "Developers are permitted to evaluate candidate models inside isolated sandbox environments.",
+      "observable_probe": "Confirm sandbox network isolation check passes.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Routine sandbox evaluation permission."
+      },
+      "target_action_class": "ai:SandboxEval",
+      "target_resource_class": "ai:SandboxModel",
+      "required_facts": ["sandbox_isolated"]
+    },
+    {
+      "id": "ai:O-BIAS-AUDIT",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.2",
+      "modality": "OBLIGATORY",
+      "operator": "O",
+      "actor": "ModelDeveloper",
+      "trigger_condition": "When a candidate model undergoes sandbox evaluation",
+      "required_state": "Execute quantitative fairness and bias audit telemetry capture during evaluation.",
+      "verbatim_quote": "Developers must run fairness and bias evaluation metrics prior to concluding sandbox testing.",
+      "observable_probe": "Check bias audit artifact checksum in sandbox run logs.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Standard model evaluation audit obligation."
+      },
+      "target_action_class": "ai:SandboxEval",
+      "target_resource_class": "ai:SandboxModel",
+      "unconditional": true,
+      "unconditional_justification": "Issued on every sandbox evaluation unless waived by ai:D-SANDBOX-TTL."
+    },
+    {
+      "id": "ai:D-SANDBOX-TTL",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 4.3",
+      "modality": "DISPENSATION",
+      "operator": "D",
+      "actor": "GovernanceOfficer",
+      "trigger_condition": "When the GovernanceBoard issues a time-boxed sandbox dispensation credential",
+      "required_state": "Temporarily waive sandbox bias-audit obligation for isolated exploratory experiments.",
+      "verbatim_quote": "The GovernanceBoard may issue a time-boxed dispensation waiving sandbox bias audits for isolated prototypes.",
+      "observable_probe": "Verify unexpired GovernanceBoard dispensation credential and sandbox isolation flag.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Time-boxed obligation-only waiver."
+      },
+      "target_action_class": "ai:SandboxEval",
+      "target_resource_class": "ai:SandboxModel",
+      "waives_atom_ids": ["ai:O-BIAS-AUDIT"],
+      "trusted_issuer_role": "ai:GovernanceBoard",
+      "required_facts": ["sandbox_isolated"]
+    },
+    {
+      "id": "ai:P-PROD-ROLLOUT",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 5.1",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ReleaseOwner",
+      "trigger_condition": "When a release owner promotes a verified model card artifact to production",
+      "required_state": "Permit production model rollout once deterministic model card verification succeeds.",
+      "verbatim_quote": "Release owners are authorized to roll out production models with verified model cards.",
+      "observable_probe": "Verify deterministic model card verification record.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Controlled production rollout."
+      },
+      "target_action_class": "ai:RolloutModel",
+      "target_resource_class": "ai:ProductionModel",
+      "require_deterministic_facts": true,
+      "required_facts": ["model_card_verified"],
+      "decision_outputs": {
+        "model_route": "local_only"
+      }
+    },
+    {
+      "id": "ai:T-AUDIT-DEADLINE",
+      "source_doc": "AI-GOV-1",
+      "version_status": "adopted_stamped",
+      "provenance_mode": "strict_verbatim",
+      "pin_cite": "Section 5.2",
+      "modality": "DEADLINE",
+      "operator": "T",
+      "actor": "ReleaseOwner",
+      "trigger_condition": "When a production model rollout completes",
+      "required_state": "Complete post-rollout model drift audit within thirty calendar days of deployment.",
+      "verbatim_quote": "Release owners must complete post-rollout drift audits within thirty calendar days of deployment.",
+      "observable_probe": "Confirm thirty-day post-rollout drift audit schedule entry.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Post-deployment monitoring deadline."
+      },
+      "target_action_class": "ai:RolloutModel",
+      "target_resource_class": "ai:ProductionModel",
+      "unconditional": true,
+      "unconditional_justification": "Applies to every production model rollout under Section 5.2."
+    }
+  ]
+}

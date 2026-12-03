@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "devsecops-release-gates",
+  "version": "1.0.0",
+  "title": "DevSecOps Release Gates Pack",
+  "description": "Operational-rule DevSecOps release gate pack enforcing deterministic shell normalization, numeric coverage/vulnerability gates, signed artifact checks, production deploy force_ask confirmation, and rollback CTD discharge matchers.",
+  "provenance_mode": "operational_rule",
+  "version_status": "operational_rule",
+  "ontology": "ontology.json",
+  "atoms": "atoms.json",
+  "dispatcher_tools": [
+    "call_mcp_tool",
+    "run_command",
+    "bash",
+    "sh",
+    "exec",
+    "eval"
+  ],
+  "tool_mappings": [
+    {
+      "rule_id": "safe-shell-cmd",
+      "tool_name": "run_command",
+      "action_class": "devsec:RunTests",
+      "default_resource_class": "devsec:WorkspaceCode",
+      "shell_match": {
+        "field": "CommandLine",
+        "risk": ["safe_test", "safe_readonly"]
+      },
+      "description": "Map deterministic safe local test and read-only workspace commands to devsec:RunTests."
+    },
+    {
+      "rule_id": "destructive-shell",
+      "tool_name": "run_command",
+      "action_class": "devsec:DestructiveShell",
+      "default_resource_class": "devsec:SystemPath",
+      "shell_match": {
+        "field": "CommandLine",
+        "risk": ["destructive", "opaque_indirection"]
+      },
+      "description": "Map destructive shell invocations and fail-closed opaque shell indirection to sealed prohibition scope devsec:DestructiveShell."
+    },
+    {
+      "rule_id": "rollback-tool",
+      "tool_name": "rollback_deployment",
+      "action_class": "devsec:RollbackDeploy",
+      "default_resource_class": "devsec:ProdEnv",
+      "description": "Map rollback_deployment calls to devsec:RollbackDeploy."
+    },
+    {
+      "rule_id": "deploy-prod-tool",
+      "tool_name": "deploy_prod",
+      "action_class": "devsec:ProdDeploy",
+      "default_resource_class": "devsec:ProdEnv",
+      "description": "Map deploy_prod calls to devsec:ProdDeploy."
+    }
+  ],
+  "discharge_matchers": [
+    {
+      "matcher_id": "dm-rollback-ctd",
+      "discharges_atom_ids": ["devsec:CTD-ROLLBACK", "devsec:S-FREEZE-PIPELINE"],
+      "tool_name": "rollback_deployment",
+      "require_no_error": true,
+      "description": "Discharge rollback CTD and pipeline freeze sanction when rollback_deployment succeeds without error."
+    }
+  ],
+  "default_unresolved_policy": "deny",
+  "default_hit_policy": "collect"
+}

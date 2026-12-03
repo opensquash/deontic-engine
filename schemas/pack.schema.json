@@ -1,0 +1,514 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deontic-engine.local/schemas/pack.schema.json",
+  "title": "Deontic Domain Pack Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "pack_id",
+    "version",
+    "title",
+    "description",
+    "provenance_mode",
+    "version_status",
+    "ontology",
+    "atoms"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$"
+    },
+    "pack_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance_mode": {
+      "$ref": "#/$defs/ProvenanceMode"
+    },
+    "version_status": {
+      "$ref": "#/$defs/VersionStatus"
+    },
+    "ontology": {
+      "$ref": "#/$defs/RelativeFilePath"
+    },
+    "atoms": {
+      "oneOf": [
+        { "$ref": "#/$defs/RelativeFilePath" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/RelativeFilePath" }
+        }
+      ]
+    },
+    "validators": {
+      "oneOf": [
+        { "$ref": "#/$defs/RelativeFilePath" },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DeclarativeValidatorRule" }
+        }
+      ]
+    },
+    "lexicon": {
+      "oneOf": [
+        { "$ref": "#/$defs/RelativeFilePath" },
+        { "$ref": "#/$defs/ScanLexicon" }
+      ]
+    },
+    "tool_mappings": {
+      "oneOf": [
+        { "$ref": "#/$defs/RelativeFilePath" },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ToolMappingRule" }
+        }
+      ]
+    },
+    "discharge_matchers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DischargeMatcher" }
+    },
+    "dispatcher_tools": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "canonical_tool_prefixes": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "default_unresolved_policy": {
+      "type": "string",
+      "enum": ["deny", "force_ask"]
+    },
+    "default_hit_policy": {
+      "$ref": "#/$defs/HitPolicy"
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "source_documents": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/RelativeFilePath" }
+    },
+    "exports": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "RelativeFilePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!\\\\)(?!~(?:/|\\\\|$))(?![A-Za-z]:)(?!.*(?:^|[\\\\/])\\.\\.(?:[\\\\/]|$)).+$"
+    },
+    "ProvenanceMode": {
+      "type": "string",
+      "enum": ["strict_verbatim", "operational_rule"]
+    },
+    "VersionStatus": {
+      "type": "string",
+      "enum": [
+        "adopted_stamped",
+        "draft_attachment",
+        "contract_schedule",
+        "executive_statement",
+        "synthetic_test",
+        "quarantined_poison",
+        "operational_rule",
+        "active_standard"
+      ]
+    },
+    "Modality": {
+      "type": "string",
+      "enum": [
+        "OBLIGATORY",
+        "PROHIBITED",
+        "PERMITTED",
+        "CONDITIONAL",
+        "EXCEPTION",
+        "DISPENSATION",
+        "SANCTION",
+        "DEADLINE",
+        "CONTRARY_TO_DUTY"
+      ]
+    },
+    "SensitivityTier": {
+      "type": "string",
+      "enum": ["T0_public", "T1_internal", "T2_personal", "T3_restricted"]
+    },
+    "AdversarialRisk": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "ProbePrimitive": {
+      "type": "string",
+      "enum": ["noul", "choice", "score", "locate"]
+    },
+    "HitPolicy": {
+      "type": "string",
+      "enum": ["priority", "collect"]
+    },
+    "PredicateOp": {
+      "type": "string",
+      "enum": [
+        "eq",
+        "neq",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "in",
+        "contains",
+        "date_before",
+        "date_after",
+        "date_on_or_before",
+        "date_on_or_after",
+        "taint_includes",
+        "sensitivity_at_least"
+      ]
+    },
+    "ContextPredicate": {
+      "type": "object",
+      "required": ["field", "op", "value"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "op": { "$ref": "#/$defs/PredicateOp" },
+        "value": {},
+        "missing_policy": { "type": "string", "enum": ["unresolved", "false"] }
+      },
+      "additionalProperties": false
+    },
+    "ArgPatternMatch": {
+      "type": "object",
+      "required": ["field", "pattern"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "pattern": { "type": "string", "minLength": 1 },
+        "flags": { "type": "string" },
+        "negate": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "ArgPatternEntry": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["pattern"],
+          "properties": {
+            "pattern": { "type": "string", "minLength": 1 },
+            "flags": { "type": "string" },
+            "negate": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "WorldFactInput": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "const": "unknown" },
+        {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": {
+              "oneOf": [{ "type": "boolean" }, { "const": "unknown" }]
+            },
+            "source": { "type": "string", "enum": ["deterministic", "advisory"] },
+            "extraction": { "type": "string", "enum": ["byte_verified", "advisory"] },
+            "trust": { "type": "string", "enum": ["trusted_pinned", "untrusted"] },
+            "taint": { "type": "string", "enum": ["clean", "untrusted"] },
+            "pin_sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+            "probe_id": { "type": "string", "minLength": 1 },
+            "primitive": { "$ref": "#/$defs/ProbePrimitive" },
+            "sensitivity_tier": { "$ref": "#/$defs/SensitivityTier" },
+            "adversarial_risk": { "$ref": "#/$defs/AdversarialRisk" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "verified_span": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ShellRiskClass": {
+      "type": "string",
+      "enum": ["safe_readonly", "safe_test", "destructive", "opaque_indirection", "unclassified"]
+    },
+    "ShellMatchRule": {
+      "type": "object",
+      "required": ["field", "risk"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "risk": {
+          "oneOf": [
+            { "$ref": "#/$defs/ShellRiskClass" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/ShellRiskClass" }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolMappingRule": {
+      "type": "object",
+      "required": ["tool_name", "action_class", "default_resource_class"],
+      "properties": {
+        "rule_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "tool_name_regex": { "type": "string", "minLength": 1 },
+        "action_class": { "type": "string", "minLength": 1 },
+        "default_resource_class": { "type": "string", "minLength": 1 },
+        "resource_class_from_arg": { "type": "string", "minLength": 1 },
+        "resource_class_arg": { "type": "string", "minLength": 1 },
+        "subject_arg": { "type": "string", "minLength": 1 },
+        "arg_predicates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ContextPredicate" }
+        },
+        "arg_patterns": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ArgPatternMatch" }
+            },
+            {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/ArgPatternEntry" }
+            }
+          ]
+        },
+        "shell_match": { "$ref": "#/$defs/ShellMatchRule" },
+        "context_extract": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "static_context": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "inject_context": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "world_facts_extract": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "inject_facts": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/WorldFactInput" }
+        },
+        "sensitivity_tier": { "$ref": "#/$defs/SensitivityTier" },
+        "taint_from_arg": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "DischargeMatcher": {
+      "type": "object",
+      "required": ["matcher_id", "discharges_atom_ids", "tool_name"],
+      "properties": {
+        "matcher_id": { "type": "string", "minLength": 1 },
+        "discharges_atom_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "arg_predicates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ContextPredicate" }
+        },
+        "arg_patterns": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ArgPatternMatch" }
+            },
+            {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/ArgPatternEntry" }
+            }
+          ]
+        },
+        "require_no_error": { "type": "boolean" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "DeclarativeValidatorRule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id", "type", "message", "pattern"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "type": { "const": "regex_forbid" },
+            "severity": { "type": "string", "enum": ["error", "warning"] },
+            "message": { "type": "string", "minLength": 1 },
+            "modalities": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" }
+            },
+            "provenance_modes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ProvenanceMode" }
+            },
+            "pattern": { "type": "string", "minLength": 1 },
+            "flags": { "type": "string" },
+            "fields": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "message", "pattern"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "type": { "const": "regex_require" },
+            "severity": { "type": "string", "enum": ["error", "warning"] },
+            "message": { "type": "string", "minLength": 1 },
+            "modalities": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" }
+            },
+            "provenance_modes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ProvenanceMode" }
+            },
+            "pattern": { "type": "string", "minLength": 1 },
+            "flags": { "type": "string" },
+            "fields": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "message", "fields"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "type": { "const": "required_fields" },
+            "severity": { "type": "string", "enum": ["error", "warning"] },
+            "message": { "type": "string", "minLength": 1 },
+            "modalities": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" }
+            },
+            "provenance_modes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ProvenanceMode" }
+            },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "message", "field", "values"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "type": { "const": "forbidden_values" },
+            "severity": { "type": "string", "enum": ["error", "warning"] },
+            "message": { "type": "string", "minLength": 1 },
+            "modalities": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" }
+            },
+            "provenance_modes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ProvenanceMode" }
+            },
+            "field": { "type": "string", "minLength": 1 },
+            "values": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ScanLexicon": {
+      "type": "object",
+      "properties": {
+        "schema_version": { "type": "string", "minLength": 1 },
+        "actor_patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["actor", "pattern"],
+            "properties": {
+              "actor": { "type": "string", "minLength": 1 },
+              "pattern": { "type": "string", "minLength": 1 },
+              "flags": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "modality_cues": {
+          "type": "object",
+          "properties": {
+            "OBLIGATORY": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "PROHIBITED": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "PERMITTED": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "CONDITIONAL": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "EXCEPTION": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "DISPENSATION": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "SANCTION": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "DEADLINE": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "CONTRARY_TO_DUTY": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          },
+          "additionalProperties": false
+        },
+        "default_actor": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

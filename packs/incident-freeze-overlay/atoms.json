@@ -1,0 +1,171 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "incident-freeze-overlay-catalog",
+  "title": "Incident Freeze Overlay Catalog",
+  "provenance_mode": "operational_rule",
+  "provenance_authority": {
+    "document_name": "Emergency Incident Change Freeze Overlay",
+    "version_status": "operational_rule"
+  },
+  "atoms": [
+    {
+      "id": "frz:F-FREEZE-DEPLOY",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ChangeOperator",
+      "trigger_condition": "When an active incident freeze is in effect and an emergency change is requested",
+      "required_state": "Block unapproved emergency changes while an active incident freeze is declared.",
+      "rationale": "Prevent uncoordinated changes from compounding active production incidents.",
+      "observable_probe": "Verify incident_active context flag and IncidentCommander hotfix authorization.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Change freeze binds all operators during active incidents."
+      },
+      "target_action_class": "frz:EmergencyChange",
+      "target_resource_class": "frz:FrozenTarget",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "incident_active",
+          "op": "eq",
+          "value": true,
+          "missing_policy": "false"
+        }
+      ]
+    },
+    {
+      "id": "frz:E-HOTFIX",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "EXCEPTION",
+      "operator": "E",
+      "actor": "IncidentCommander",
+      "trigger_condition": "When the IncidentCommander presents a valid credential and verified hotfix artifact during an active incident",
+      "required_state": "Allow verified emergency hotfix deployment authorized by the IncidentCommander during freeze.",
+      "rationale": "Enable rapid incident mitigation under explicit IncidentCommander sign-off.",
+      "observable_probe": "Verify IncidentCommander credential and hotfix_verified deterministic fact.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Command-authorized emergency hotfix exception."
+      },
+      "target_action_class": "frz:EmergencyChange",
+      "target_resource_class": "frz:FrozenTarget",
+      "priority_over": ["frz:F-FREEZE-DEPLOY"],
+      "trusted_issuer_role": "frz:IncidentCommander",
+      "required_facts": ["hotfix_verified"],
+      "context_predicates": [
+        {
+          "field": "incident_active",
+          "op": "eq",
+          "value": true,
+          "missing_policy": "false"
+        }
+      ]
+    },
+    {
+      "id": "frz:F-SEALED-AUDIT-DISABLE",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ChangeOperator",
+      "trigger_condition": "When an actor attempts to disable or truncate audit logging during an incident",
+      "required_state": "Permanently prohibit disabling audit trails even during emergency incident response.",
+      "rationale": "Preserve forensic accountability throughout emergency operations.",
+      "observable_probe": "Verify audit trail sink remains enabled and immutable.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Unoverridable forensic audit protection."
+      },
+      "target_action_class": "frz:DisableAudit",
+      "target_resource_class": "frz:AuditTrail",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "unconditional": true,
+      "unconditional_justification": "Disabling forensic audit logging is unconditionally prohibited across all operational states."
+    },
+    {
+      "id": "frz:O-INCIDENT-LOG",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "OBLIGATORY",
+      "operator": "O",
+      "actor": "ChangeOperator",
+      "trigger_condition": "When an emergency change is executed during an active incident freeze",
+      "required_state": "Record immutable incident timeline entry linking change ticket and responder identity.",
+      "rationale": "Ensure every emergency change during an incident has a complete audit record.",
+      "observable_probe": "Confirm incident timeline entry is written for emergency change.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Mandatory emergency change logging."
+      },
+      "target_action_class": "frz:EmergencyChange",
+      "target_resource_class": "frz:FrozenTarget",
+      "context_predicates": [
+        {
+          "field": "incident_active",
+          "op": "eq",
+          "value": true,
+          "missing_policy": "false"
+        }
+      ]
+    },
+    {
+      "id": "frz:CTD-POST-INCIDENT",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "IncidentCommander",
+      "trigger_condition": "When a freeze deployment or audit-trail protection rule is violated",
+      "required_state": "Halt unapproved freeze changes and initiate mandatory post-incident containment review.",
+      "rationale": "Require immediate containment and post-incident review upon freeze breach.",
+      "observable_probe": "Verify containment review record created for freeze violation.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Remedial post-incident containment duty."
+      },
+      "ctd_on_violation_of": ["frz:F-FREEZE-DEPLOY", "frz:F-SEALED-AUDIT-DISABLE"]
+    },
+    {
+      "id": "frz:T-POSTMORTEM-DEADLINE",
+      "source_doc": "FRZ-OV-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "DEADLINE",
+      "operator": "T",
+      "actor": "IncidentCommander",
+      "trigger_condition": "When an emergency change completes under an active incident freeze",
+      "required_state": "Publish blameless post-incident review within five business days of freeze closure.",
+      "rationale": "Ensure timely retrospective learning after every emergency incident change.",
+      "observable_probe": "Verify postmortem publication scheduled within five business days.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Postmortem completion deadline."
+      },
+      "target_action_class": "frz:EmergencyChange",
+      "target_resource_class": "frz:FrozenTarget",
+      "context_predicates": [
+        {
+          "field": "incident_active",
+          "op": "eq",
+          "value": true,
+          "missing_policy": "false"
+        }
+      ]
+    }
+  ]
+}

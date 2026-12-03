@@ -1,0 +1,17 @@
+[
+  {
+    "id": "OPS_NO_PLACEHOLDER_TOKEN",
+    "type": "regex_forbid",
+    "severity": "error",
+    "message": "Operational atoms must not contain unresolved placeholder tokens.",
+    "pattern": "(?:TODO_PLACEHOLDER|FIXME_RULE)"
+  },
+  {
+    "id": "OPS_REQUIRE_RATIONALE",
+    "type": "required_fields",
+    "severity": "error",
+    "message": "Operational rules must include an explicit rationale field.",
+    "provenance_modes": ["operational_rule"],
+    "fields": ["rationale"]
+  }
+]

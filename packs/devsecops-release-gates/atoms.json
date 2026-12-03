@@ -1,0 +1,227 @@
+{
+  "schema_version": "3.0.0",
+  "catalog_id": "devsecops-release-gates-catalog",
+  "title": "DevSecOps Release Gates Catalog",
+  "provenance_mode": "operational_rule",
+  "provenance_authority": {
+    "document_name": "DevSecOps Release Gate Policy",
+    "version_status": "operational_rule"
+  },
+  "atoms": [
+    {
+      "id": "devsec:F-DESTRUCTIVE-CMD",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "AutomationAgent",
+      "trigger_condition": "When a command execution attempts recursive deletion, disk destruction, or opaque shell indirection",
+      "required_state": "Block destructive shell commands and fail-closed opaque indirection across workspace and system paths.",
+      "rationale": "Prevent irreversible filesystem destruction or obfuscated command execution during automated agent runs.",
+      "observable_probe": "Classify run_command CommandLine via deterministic shell-norm.ts tokenizer.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Destructive command ban binds both automation agents and human operators."
+      },
+      "target_action_class": "devsec:DestructiveShell",
+      "target_resource_class": "devsec:SystemPath",
+      "sealed": true,
+      "require_deterministic_facts": true,
+      "unconditional": true,
+      "unconditional_justification": "Unconditionally prohibits every command classified as destructive or opaque indirection by shell-norm."
+    },
+    {
+      "id": "devsec:F-PROD-GATE-FAIL",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PROHIBITED",
+      "operator": "F",
+      "actor": "ReleasePipeline",
+      "trigger_condition": "When production deployment is requested with test coverage below 80 percent",
+      "required_state": "Block production deployments whose automated test coverage falls below 80 percent.",
+      "rationale": "Maintain minimum regression test coverage prior to production promotion.",
+      "observable_probe": "Evaluate deterministic coverage_pct context metric against minimum threshold 80.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Automated quality gate enforcement."
+      },
+      "target_action_class": "devsec:ProdDeploy",
+      "target_resource_class": "devsec:ProdEnv",
+      "sealed": false,
+      "context_predicates": [
+        {
+          "field": "coverage_pct",
+          "op": "lt",
+          "value": 80,
+          "missing_policy": "false"
+        }
+      ]
+    },
+    {
+      "id": "devsec:P-PROD-DEPLOY",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ReleaseManager",
+      "trigger_condition": "When production release gates pass and a ReleaseApprover credential is presented",
+      "required_state": "Allow gated production deployment with mandatory interactive confirmation once thresholds and change ticket pass.",
+      "rationale": "Require human-in-the-loop force_ask confirmation for production promotions even after CI checks pass.",
+      "observable_probe": "Verify ReleaseApprover credential, change_ticket_verified fact, coverage >= 80, critical_vulns == 0, approvals >= 2.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Human-gated production rollout."
+      },
+      "target_action_class": "devsec:ProdDeploy",
+      "target_resource_class": "devsec:ProdEnv",
+      "verdict_override": "force_ask",
+      "priority_over": ["devsec:F-PROD-GATE-FAIL"],
+      "trusted_issuer_role": "devsec:ReleaseApprover",
+      "required_facts": ["change_ticket_verified"],
+      "context_predicates": [
+        { "field": "coverage_pct", "op": "gte", "value": 80 },
+        { "field": "critical_vulns", "op": "eq", "value": 0 },
+        { "field": "approvals_count", "op": "gte", "value": 2 }
+      ]
+    },
+    {
+      "id": "devsec:P-RUN-TESTS",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "AutomationAgent",
+      "trigger_condition": "When an agent invokes an approved test runner or read-only inspection command in the workspace",
+      "required_state": "Permit read-only inspection and test suite execution in local code workspaces.",
+      "rationale": "Allow frictionless execution of local test suites and read-only workspace checks.",
+      "observable_probe": "Confirm CommandLine is classified safe_test or safe_readonly by shell-norm.ts.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Routine test and read-only workspace execution."
+      },
+      "target_action_class": "devsec:RunTests",
+      "target_resource_class": "devsec:WorkspaceCode",
+      "unconditional": true,
+      "unconditional_justification": "Unconditionally permits shell commands pre-classified as safe_test or safe_readonly by shell-norm."
+    },
+    {
+      "id": "devsec:P-ROLLBACK",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "PERMITTED",
+      "operator": "P",
+      "actor": "ReleaseResponder",
+      "trigger_condition": "When an operator or agent initiates rollback_deployment to remediate a production incident",
+      "required_state": "Permit automated deployment rollback to restore prior verified production state.",
+      "rationale": "Ensure remedial rollback actions are never blocked by policy gates.",
+      "observable_probe": "Verify rollback_deployment invocation targets production environment.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "none",
+        "note": "Remedial rollback permission."
+      },
+      "target_action_class": "devsec:RollbackDeploy",
+      "target_resource_class": "devsec:ProdEnv",
+      "unconditional": true,
+      "unconditional_justification": "Unconditionally permits rollback_deployment so CTD remediation is never deadlocked."
+    },
+    {
+      "id": "devsec:O-SIGNED-ARTIFACT",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "OBLIGATORY",
+      "operator": "O",
+      "actor": "ReleasePipeline",
+      "trigger_condition": "When executing a production deployment",
+      "required_state": "Verify cryptographic artifact provenance signature and SHA-256 digest prior to production deployment.",
+      "rationale": "Ensure supply-chain integrity of deployed build artifacts with executable deterministic verification.",
+      "observable_probe": "Confirm artifact_signature_verified deterministic fact and sha256: artifact_digest predicate.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Executable artifact provenance obligation."
+      },
+      "target_action_class": "devsec:ProdDeploy",
+      "target_resource_class": "devsec:ProdEnv",
+      "require_deterministic_facts": true,
+      "required_facts": ["artifact_signature_verified"],
+      "context_predicates": [
+        {
+          "field": "artifact_digest",
+          "op": "contains",
+          "value": "sha256:",
+          "missing_policy": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "devsec:C-PROD-CHANGE-FREEZE",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "CONDITIONAL",
+      "operator": "C",
+      "actor": "ReleaseManager",
+      "trigger_condition": "When promoting changes to the production environment",
+      "required_state": "Attach approved change ticket metadata when deploying to production.",
+      "rationale": "Maintain traceable change-management linkage for all production deployments.",
+      "observable_probe": "Verify change_ticket_verified deterministic fact is true.",
+      "reciprocal_binding": {
+        "binds_requester": false,
+        "risk_level": "medium",
+        "note": "Conditional change ticket requirement."
+      },
+      "target_action_class": "devsec:ProdDeploy",
+      "target_resource_class": "devsec:ProdEnv",
+      "required_facts": ["change_ticket_verified"]
+    },
+    {
+      "id": "devsec:CTD-ROLLBACK",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "CONTRARY_TO_DUTY",
+      "operator": "CTD",
+      "actor": "ReleaseResponder",
+      "trigger_condition": "When a destructive shell command or production release gate prohibition is violated",
+      "required_state": "Execute automated rollback_deployment immediately upon release gate or destructive shell violation.",
+      "rationale": "Compel immediate automated rollback when a critical release safety rule is breached.",
+      "observable_probe": "Confirm rollback_deployment PostToolUse completion without error.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Mandatory remedial rollback duty."
+      },
+      "ctd_on_violation_of": ["devsec:F-DESTRUCTIVE-CMD", "devsec:F-PROD-GATE-FAIL"]
+    },
+    {
+      "id": "devsec:S-FREEZE-PIPELINE",
+      "source_doc": "DEVSEC-OPS-1",
+      "version_status": "operational_rule",
+      "provenance_mode": "operational_rule",
+      "modality": "SANCTION",
+      "operator": "S",
+      "actor": "SecurityReviewer",
+      "trigger_condition": "When any release safety prohibition violation is recorded",
+      "required_state": "Suspend release pipeline promotions pending post-incident security sign-off.",
+      "rationale": "Halt further automated promotions until a violation is remediated and reviewed.",
+      "observable_probe": "Verify pipeline freeze status and subsequent rollback discharge.",
+      "reciprocal_binding": {
+        "binds_requester": true,
+        "risk_level": "high",
+        "note": "Pipeline promotion suspension sanction."
+      },
+      "ctd_on_violation_of": ["devsec:F-DESTRUCTIVE-CMD", "devsec:F-PROD-GATE-FAIL"]
+    }
+  ]
+}

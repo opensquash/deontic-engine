@@ -1,0 +1,8 @@
+{
+  "name": "deontic-engine",
+  "version": "1.0.0",
+  "description": "Optional Antigravity host adapter for deontic-engine (disabled by default; opt-in by enabling hooks/MCP).",
+  "disabled": true,
+  "hooks": "./hooks.json",
+  "mcp": "./mcp_config.json"
+}

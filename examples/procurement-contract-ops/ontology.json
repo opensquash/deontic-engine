@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "procurement-contract-ops-ontology",
+  "title": "Procurement & Contract Operations Ontology",
+  "namespace_prefix": "proc",
+  "namespace_iri": "https://example.org/deontic/proc#",
+  "source_note": "Generic public-and-enterprise procurement contract operations ontology.",
+  "classes": {
+    "proc:Action": {
+      "label": "Procurement Action",
+      "subClassOf": []
+    },
+    "proc:AwardWithConflict": {
+      "label": "Award Contract Under Conflict of Interest",
+      "subClassOf": ["proc:Action"]
+    },
+    "proc:AmendContract": {
+      "label": "Amend Executed Contract",
+      "subClassOf": ["proc:Action"]
+    },
+    "proc:ExecuteStandardAward": {
+      "label": "Execute Standard Competitive Award",
+      "subClassOf": ["proc:Action"]
+    },
+    "proc:TerminateContract": {
+      "label": "Deliver Contract Termination Notice",
+      "subClassOf": ["proc:Action"]
+    },
+    "proc:Resource": {
+      "label": "Procurement Resource",
+      "subClassOf": []
+    },
+    "proc:VendorAgreement": {
+      "label": "Vendor Agreement",
+      "subClassOf": ["proc:Resource"]
+    }
+  },
+  "trusted_issuers": {
+    "proc:ProcurementDirector": {
+      "did": "did:example:proc-director",
+      "roles": ["ContractingOfficer", "ProcurementDirector"]
+    }
+  }
+}

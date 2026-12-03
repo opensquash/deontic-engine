@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "ontology_id": "enterprise-ai-governance-ontology",
+  "title": "Enterprise AI Governance Ontology",
+  "namespace_prefix": "ai",
+  "namespace_iri": "https://example.org/deontic/ai#",
+  "source_note": "Generic enterprise AI governance domain ontology with RDFS class closure.",
+  "classes": {
+    "ai:Action": {
+      "label": "AI Action",
+      "subClassOf": []
+    },
+    "ai:ModelOperation": {
+      "label": "Model Operation",
+      "subClassOf": ["ai:Action"]
+    },
+    "ai:ExportTrainingData": {
+      "label": "Export Training Data",
+      "subClassOf": ["ai:ModelOperation"]
+    },
+    "ai:SandboxEval": {
+      "label": "Sandbox Evaluation",
+      "subClassOf": ["ai:ModelOperation"]
+    },
+    "ai:InferenceCall": {
+      "label": "Production Inference Call",
+      "subClassOf": ["ai:ModelOperation"]
+    },
+    "ai:RolloutModel": {
+      "label": "Production Model Rollout",
+      "subClassOf": ["ai:ModelOperation"]
+    },
+    "ai:DataAsset": {
+      "label": "Data Asset",
+      "subClassOf": []
+    },
+    "ai:RegulatedData": {
+      "label": "Regulated Data",
+      "subClassOf": ["ai:DataAsset"]
+    },
+    "ai:RestrictedCustomerData": {
+      "label": "Restricted Customer Data",
+      "subClassOf": ["ai:RegulatedData"]
+    },
+    "ai:SandboxModel": {
+      "label": "Isolated Sandbox Model",
+      "subClassOf": ["ai:DataAsset"]
+    },
+    "ai:ProductionModel": {
+      "label": "Production Model",
+      "subClassOf": ["ai:DataAsset"]
+    }
+  },
+  "trusted_issuers": {
+    "ai:GovernanceBoard": {
+      "did": "did:example:ai-gov-board",
+      "roles": ["GovernanceOfficer", "RiskReviewer"]
+    }
+  }
+}

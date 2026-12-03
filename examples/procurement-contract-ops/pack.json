@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "procurement-contract-ops",
+  "version": "1.0.0",
+  "title": "Procurement & Contract Operations Pack",
+  "description": "Strict-verbatim procurement and contract operations pack with primary-source text verification, locate-ready span probes, conflict-of-interest walls, amendment thresholds, and termination notice deadlines.",
+  "provenance_mode": "strict_verbatim",
+  "version_status": "contract_schedule",
+  "ontology": "ontology.json",
+  "atoms": "atoms.json",
+  "source_documents": {
+    "PROC-STD-1": "source.txt"
+  },
+  "default_unresolved_policy": "deny",
+  "default_hit_policy": "collect"
+}
