@@ -10,7 +10,7 @@
  *    WebCrypto-signed, hash-chained RFC 8785 JCS Decision Receipt with salted/HMAC T3 redaction.
  */
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,9 +24,20 @@ import { runHookCli } from "./hooks.js";
 import { loadPackFromPath } from "./pack-fs.js";
 
 function resolveRepoRoot(): string {
-  const here = dirname(fileURLToPath(import.meta.url));
-  // Works from both src/adapters/demo.ts and compiled dist/adapters/demo.js
-  return resolve(here, "../..");
+  const candidates: string[] = [];
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    candidates.push(resolve(here, ".."), resolve(here, "../.."), here);
+  } catch {
+    // Compiled single-file binary ($bunfs) falls back to cwd
+  }
+  candidates.push(process.cwd());
+  for (const dir of candidates) {
+    if (existsSync(resolve(dir, "packs/devsecops-release-gates/pack.json"))) {
+      return dir;
+    }
+  }
+  return candidates[0] ?? process.cwd();
 }
 
 export async function runDemo(opts?: { json?: boolean }): Promise<number> {
