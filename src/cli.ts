@@ -6,6 +6,9 @@ import { runCli } from "./adapters/cli.js";
 export { runCli } from "./adapters/cli.js";
 
 function isExecutedDirectly(): boolean {
+  if ((import.meta as { main?: boolean }).main === true) {
+    return true;
+  }
   const invoked = process.argv[1];
   if (!invoked) return false;
   try {
