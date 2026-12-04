@@ -8,6 +8,22 @@ import { composePacks, composeSingleCatalog, computeKbHash } from "./composer.js
 import { verifyStackInvariants } from "./invariant.js";
 import { validatePackOrCatalog } from "./linter.js";
 import { loadSchema, validateAgainstSchema, validateWithJsonSchema } from "./schema-validator.js";
+import {
+  checkPolicyCounterRollover,
+  computePackPayloadDigest,
+  PolicyHolder,
+  signPackPayloadBytes,
+  verifyPackBytesBeforeParse,
+  type ActivePolicySnapshot,
+  type PackPayloadInput,
+  type PackVerifyErrorCode,
+  type PolicyHolderOptions,
+  type PolicyReloadFailureEvent,
+  type PolicyReloadResult,
+  type SignPackPayloadInput,
+  type VerifyPackBytesOptions,
+  type VerifyPackBytesResult,
+} from "./pack-signing.js";
 import type {
   AtomCatalog,
   AuditOptions,
@@ -18,9 +34,12 @@ import type {
   InvariantReport,
   LoadedPack,
   PackManifest,
+  PackSignatureEnvelope,
+  PolicyCounterState,
   ProvenanceMode,
   SchemaValidationResult,
   ToolMappingRule,
+  TrustedPackKey,
   ValidationReport,
 } from "./types.js";
 import {
@@ -32,19 +51,39 @@ import {
   YAML_MAX_KEYS,
 } from "./yaml-dsl.js";
 
+export type {
+  ActivePolicySnapshot,
+  PackPayloadInput,
+  PackSignatureEnvelope,
+  PackVerifyErrorCode,
+  PolicyCounterState,
+  PolicyHolderOptions,
+  PolicyReloadFailureEvent,
+  PolicyReloadResult,
+  SignPackPayloadInput,
+  TrustedPackKey,
+  VerifyPackBytesOptions,
+  VerifyPackBytesResult,
+};
+
 export {
   auditRules,
+  checkPolicyCounterRollover,
   compileYamlPack,
   composePacks,
   composeSingleCatalog,
   computeKbHash,
+  computePackPayloadDigest,
   loadSchema,
   parseAuditCheckToken,
   parseStrictYaml,
+  PolicyHolder,
+  signPackPayloadBytes,
   StrictYamlError,
   validateAgainstSchema,
   validatePackOrCatalog,
   validateWithJsonSchema,
+  verifyPackBytesBeforeParse,
   verifyStackInvariants,
   YAML_MAX_BYTES,
   YAML_MAX_DEPTH,

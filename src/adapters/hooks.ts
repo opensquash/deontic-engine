@@ -41,6 +41,7 @@ import {
   timingSafeEqualHex,
   toolNameMatches,
   VALID_SENSITIVITY_TIERS,
+  verifyAndClaimExecutionWrit,
   type ArgPatternEntry,
   type ArgPatternMatch,
   type ComposedKnowledgeBase,
@@ -57,6 +58,9 @@ import {
   type UnmappedToolPolicy,
   type UnresolvedPolicy,
   type WorldFactInput,
+  type WritClaimResult,
+  type WritNonceLedger,
+  type WritOfExecution,
 } from "../core/index.js";
 import { loadPackFromPath } from "./pack-fs.js";
 
@@ -1375,4 +1379,207 @@ export async function runHookCli(argv: string[], io?: HookCliIo): Promise<number
     }),
   );
   return 0;
+}
+
+// === Disk-Persisted Atomic Writ Recording & Single-Use Claiming (Nomos Pattern) ===
+
+export interface RecordStepWritOptions {
+  stateDir: string;
+  conversationId: string;
+  stepIdx: number;
+  writ: WritOfExecution;
+  stateHmacKey?: Uint8Array;
+}
+
+/**
+ * Record a minted `WritOfExecution` inside the hash-chained + HMAC-sealed conversation hook state.
+ * Fails closed on symlinked, corrupted, or tampered state files.
+ */
+export function recordStepWrit(opts: RecordStepWritOptions): void {
+  if (!Number.isInteger(opts.stepIdx) || opts.stepIdx < 0) {
+    throw new Error(`Invalid stepIdx '${String(opts.stepIdx)}'.`);
+  }
+  mkdirSync(opts.stateDir, { recursive: true });
+  const realStateDir = realpathSync(resolve(opts.stateDir));
+  const { id, filePath } = getSafeStateFilePath(realStateDir, opts.conversationId);
+  const stateCheck = assertSafeExistingStateFile(realStateDir, filePath);
+  if (!stateCheck.safe) {
+    throw new Error(`Unsafe hook state file: ${stateCheck.reason ?? "invalid state path"}`);
+  }
+
+  let state: ConversationHookState = {
+    schema_version: "2.0.0",
+    conversation_id: id,
+    continue_count: 0,
+    steps: {},
+    undischarged_duties: [],
+    armed_sealed_duties: [],
+    sequence: 0,
+    prev_state_hash: "genesis",
+  };
+  let prevHash = "genesis";
+
+  if (stateCheck.exists) {
+    const rawState = JSON.parse(readFileSync(filePath, "utf8")) as unknown;
+    if (!isValidHookStateShape(rawState)) {
+      throw new Error("Hook state corrupted; refusing to record WritOfExecution.");
+    }
+    const integrity = verifyStateIntegrity(rawState, opts.stateHmacKey);
+    if (!integrity.valid) {
+      throw new Error(`Hook state integrity failed: ${integrity.reason ?? "tampered"}`);
+    }
+    state = rawState;
+    prevHash = rawState.state_hash ?? "genesis";
+  }
+
+  const key = String(opts.stepIdx);
+  const existing = Object.hasOwn(state.steps, key) ? state.steps[key] : undefined;
+  const entry: HookStateEntry = existing ?? {
+    stepIdx: opts.stepIdx,
+    toolName: opts.writ.tool_name,
+    argsSummary: {},
+    active_ctd_duties: [],
+    issued_obligations: [],
+    discharged: false,
+    recorded_at: opts.writ.issued_at_iso,
+  };
+  entry.writ = {
+    writ_id: opts.writ.writ_id,
+    nonce: opts.writ.nonce,
+    args_sha256: opts.writ.args_sha256,
+    expires_at_iso: opts.writ.expires_at_iso,
+    claimed: false,
+  };
+  state.steps[key] = entry;
+
+  const sealed = sealState(state, prevHash, opts.stateHmacKey);
+  writeStateAtomic(filePath, sealed);
+}
+
+export interface ClaimStepWritOptions {
+  stateDir: string;
+  conversationId: string;
+  stepIdx: number;
+  writ: WritOfExecution;
+  publicKey: CryptoKey;
+  expectedKbHash: string;
+  callerAgentId: string;
+  actualToolName: string;
+  actualArgs?: Record<string, unknown>;
+  nowIso?: string;
+  stateHmacKey?: Uint8Array;
+}
+
+/**
+ * Verify a `WritOfExecution` and atomically claim its single-use nonce inside the sealed
+ * conversation hook state file before tool dispatch. Any tamper, replay, expiry, or argument
+ * mutation fails closed without mutating the claimed bit.
+ */
+export async function claimStepWrit(opts: ClaimStepWritOptions): Promise<WritClaimResult> {
+  const absStateDir = resolve(opts.stateDir);
+  if (!existsSync(absStateDir) || !statSync(absStateDir).isDirectory()) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_format",
+      errors: ["Hook state directory does not exist."],
+    };
+  }
+  const realStateDir = realpathSync(absStateDir);
+  const { filePath } = getSafeStateFilePath(realStateDir, opts.conversationId);
+  const stateCheck = assertSafeExistingStateFile(realStateDir, filePath);
+  if (!stateCheck.exists || !stateCheck.safe) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_format",
+      errors: [stateCheck.reason ?? "Hook state file missing for Writ claim."],
+    };
+  }
+
+  let rawState: unknown;
+  try {
+    rawState = JSON.parse(readFileSync(filePath, "utf8")) as unknown;
+  } catch {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_format",
+      errors: ["Hook state file is not valid JSON."],
+    };
+  }
+  if (!isValidHookStateShape(rawState)) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_format",
+      errors: ["Hook state shape invalid."],
+    };
+  }
+  const integrity = verifyStateIntegrity(rawState, opts.stateHmacKey);
+  if (!integrity.valid) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_signature",
+      errors: [integrity.reason ?? "Hook state integrity verification failed."],
+    };
+  }
+
+  const key = String(opts.stepIdx);
+  const entry = Object.hasOwn(rawState.steps, key) ? rawState.steps[key] : undefined;
+  const recorded = entry?.writ;
+  if (!entry || !recorded || recorded.writ_id !== opts.writ.writ_id) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_format",
+      errors: [`No recorded Writ '${opts.writ.writ_id}' found at stepIdx=${opts.stepIdx}.`],
+    };
+  }
+  if (!timingSafeEqualHex(recorded.nonce.toLowerCase(), opts.writ.nonce.toLowerCase())) {
+    return {
+      valid: false,
+      claimed: false,
+      code: "invalid_signature",
+      errors: ["Recorded step Writ nonce does not match presented Writ."],
+    };
+  }
+
+  const nowIso = opts.nowIso ?? new Date().toISOString();
+  const prevHash = rawState.state_hash ?? "genesis";
+  let didClaim = false;
+
+  const stateBackedLedger: WritNonceLedger = {
+    isClaimed(nonce: string): boolean {
+      return recorded.claimed === true && timingSafeEqualHex(recorded.nonce.toLowerCase(), nonce.toLowerCase());
+    },
+    tryClaim(nonce: string, writId: string): boolean {
+      if (recorded.claimed) return false;
+      if (recorded.writ_id !== writId) return false;
+      if (!timingSafeEqualHex(recorded.nonce.toLowerCase(), nonce.toLowerCase())) return false;
+      recorded.claimed = true;
+      recorded.claimed_at_iso = nowIso;
+      didClaim = true;
+      return true;
+    },
+  };
+
+  const claimRes = await verifyAndClaimExecutionWrit({
+    writ: opts.writ,
+    publicKey: opts.publicKey,
+    expectedKbHash: opts.expectedKbHash,
+    callerAgentId: opts.callerAgentId,
+    actualToolName: opts.actualToolName,
+    actualArgs: opts.actualArgs,
+    nonceLedger: stateBackedLedger,
+    nowIso,
+  });
+
+  if (claimRes.valid && didClaim) {
+    const sealed = sealState(rawState, prevHash, opts.stateHmacKey);
+    writeStateAtomic(filePath, sealed);
+  }
+
+  return claimRes;
 }

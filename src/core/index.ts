@@ -453,3 +453,86 @@ export {
   sha256Hex,
   timingSafeEqualHex,
 } from "./sha256.js";
+
+// === Single-Use Nonced Execution Writs & Dual-Signed Execution Observations (Nomos Pattern) ===
+export type {
+  ExecutionObservationReceipt,
+  ExecutionVerificationStage,
+  HookStateWritRecord,
+  WritOfExecution,
+} from "./types.js";
+export type {
+  CreateExecutionObservationInput,
+  CreateExecutionObservationOptions,
+  CreateExecutionWritInput,
+  CreateExecutionWritOptions,
+  PromotedExecutionEvidence,
+  TrustedExecutorKey,
+  VerifyAndClaimWritInput,
+  VerifyExecutionObservationOptions,
+  WritClaimFailureCode,
+  WritClaimResult,
+  WritNonceLedger,
+} from "./writ.js";
+export {
+  computeArgsSha256,
+  computeIntentHash,
+  computeToolContextHash,
+  createExecutionObservationReceipt,
+  createExecutionWrit,
+  InMemoryWritNonceLedger,
+  verifyAndClaimExecutionWrit,
+  verifyAndPromoteExecutionObservation,
+  WRIT_TTL_SECONDS_BY_TIER,
+} from "./writ.js";
+
+// === Pre-Parse Ed25519 Signed Policy Packs, Anti-Regression Rollover & PolicyHolder ===
+export type {
+  PackSignatureEnvelope,
+  PolicyCounterState,
+  TrustedPackKey,
+} from "./types.js";
+export type {
+  ActivePolicySnapshot,
+  PackPayloadInput,
+  PackVerifyErrorCode,
+  PolicyHolderOptions,
+  PolicyReloadFailureEvent,
+  PolicyReloadResult,
+  SignPackPayloadInput,
+  VerifyPackBytesOptions,
+  VerifyPackBytesResult,
+} from "./pack-signing.js";
+export {
+  checkPolicyCounterRollover,
+  computePackPayloadDigest,
+  PolicyHolder,
+  signPackPayloadBytes,
+  verifyPackBytesBeforeParse,
+} from "./pack-signing.js";
+
+// === Deterministic Dual-Seam Foundry SecurityPolicy Projection (APF Pattern) ===
+export type {
+  FoundryAntiHijackPolicy,
+  FoundryCgroupsV2Policy,
+  FoundryLandlockPolicy,
+  FoundryPermissionVerdict,
+  FoundrySeccompPolicy,
+  FoundrySecurityPolicy,
+  FoundryToolPermissionRule,
+  FoundryToolPermissionsPolicy,
+} from "./types.js";
+export type {
+  PolicyValidationResult,
+  ProjectSandboxOptions,
+  ProjectSandboxResult,
+} from "./sandbox-projection.js";
+export {
+  CANONICAL_31_BLOCKED_ENVS,
+  MAX_CGROUPS_PIDS,
+  NON_OVERRIDABLE_ENV_KEYS,
+  projectToFoundrySecurityPolicy,
+  REQUIRED_DENIED_SYSCALLS,
+  SANDBOX_DECISION_OUTPUT_KEYS,
+  validateFoundrySecurityPolicy,
+} from "./sandbox-projection.js";
