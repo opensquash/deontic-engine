@@ -1206,6 +1206,15 @@ export interface GenericHookStdin {
   now_iso?: string;
 }
 
+export interface HookStateWritRecord {
+  writ_id: string;
+  nonce: string;
+  args_sha256: string;
+  expires_at_iso: string;
+  claimed: boolean;
+  claimed_at_iso?: string;
+}
+
 export interface HookStateEntry {
   stepIdx: number;
   toolName: string;
@@ -1215,6 +1224,7 @@ export interface HookStateEntry {
   sealed_blocked?: boolean;
   discharged: boolean;
   recorded_at: string;
+  writ?: HookStateWritRecord;
 }
 
 export interface ConversationHookState {
@@ -1228,6 +1238,133 @@ export interface ConversationHookState {
   prev_state_hash?: string;
   state_hash?: string;
   state_hmac?: string;
+}
+
+// === Single-Use Nonced WritOfExecution & Dual-Signed ExecutionObservationReceipt (Nomos Pattern) ===
+
+export interface WritOfExecution {
+  writ_version: "1.0.0";
+  writ_id: string;
+  kb_hash: string;
+  intent_hash: string;
+  tool_name: string;
+  args_sha256: string;
+  target_agent_id: string;
+  sensitivity_tier: SensitivityTier;
+  issued_at_iso: string;
+  expires_at_iso: string;
+  max_executions: 1;
+  nonce: string;
+  decision_receipt_hash: string;
+  writ_hash: string;
+  signature: ReceiptSignature;
+}
+
+export type ExecutionVerificationStage =
+  | "passed"
+  | "nonce_rejected"
+  | "sandbox_denied"
+  | "execution_failed"
+  | "timeout";
+
+export interface ExecutionObservationReceipt {
+  obs_version: "1.0.0";
+  writ_id: string;
+  decision_receipt_hash: string;
+  executor_id: string;
+  tool_name: string;
+  args_sha256: string;
+  success: boolean;
+  exit_code: number | null;
+  stdout_sha256: string;
+  stderr_sha256: string;
+  verification_stage: ExecutionVerificationStage;
+  executed_at_iso: string;
+  prev_receipt_hash: string | null;
+  obs_hash: string;
+  signature: ReceiptSignature;
+}
+
+// === Pre-Parse Ed25519 Signed Policy Packs & Anti-Regression Counter (yaml-sigil-rs / APF Pattern) ===
+
+export interface PackSignatureEnvelope {
+  schema_version: "1.0.0";
+  pack_id: string;
+  key_id: string;
+  alg: "Ed25519";
+  policy_revision: number;
+  not_before_iso: string;
+  expires_at_iso: string;
+  payload_sha256: string;
+  /** Optional relative-path -> raw-byte SHA-256 map for multi-file directory packs. */
+  members?: Record<string, string>;
+  envelope_hash: string;
+  sig_hex: string;
+}
+
+export interface TrustedPackKey {
+  key_id: string;
+  publicKey: CryptoKey;
+  revoked?: boolean;
+}
+
+export interface PolicyCounterState {
+  revision: number;
+  payload_sha256: string;
+}
+
+// === Dual-Seam Sandbox Projection Contract (APF -> Foundry SecurityPolicy Parity) ===
+
+export interface FoundryLandlockPolicy {
+  read_only: string[];
+  read_write: string[];
+  denied: string[];
+}
+
+export interface FoundrySeccompPolicy {
+  default_action: "SCMP_ACT_ALLOW" | "SCMP_ACT_ERRNO" | "SCMP_ACT_KILL" | "SCMP_ACT_TRAP";
+  allowed_syscalls?: string[];
+  denied_syscalls: string[];
+}
+
+export interface FoundryCgroupsV2Policy {
+  memory_max: string;
+  pids_max: number;
+  cpu_max?: string;
+  cpu_weight?: number;
+}
+
+export interface FoundryAntiHijackPolicy {
+  enforce_canonical_31: boolean;
+  blocked_keys: string[];
+}
+
+export type FoundryPermissionVerdict = "allow" | "deny" | "judge" | "prompt";
+
+export interface FoundryToolPermissionRule {
+  tool_name: string;
+  argument_hash: string;
+  verdict: FoundryPermissionVerdict;
+  reason?: string;
+  created_at?: string;
+}
+
+export interface FoundryToolPermissionsPolicy {
+  default_verdict: FoundryPermissionVerdict;
+  rules: FoundryToolPermissionRule[];
+}
+
+export interface FoundrySecurityPolicy {
+  $schema?: string;
+  id: string;
+  name: string;
+  version: string;
+  description?: string;
+  landlock: FoundryLandlockPolicy;
+  seccomp: FoundrySeccompPolicy;
+  cgroups_v2: FoundryCgroupsV2Policy;
+  anti_hijack_blocklist: FoundryAntiHijackPolicy;
+  tool_permissions: FoundryToolPermissionsPolicy;
 }
 
 export type McpToolName =
