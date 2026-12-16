@@ -1,0 +1,27 @@
+{
+  "name": "deontic-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript/ESM deterministic policy engine, bounded counterfactual recovery (what-if), host-pinned provenance, shell normalization, RFC 8785 JCS receipts, and stateful Contrary-to-Duty (CTD) hooks.",
+  "author": {
+    "name": "opensquash"
+  },
+  "homepage": "https://github.com/opensquash/deontic-engine#readme",
+  "repository": "https://github.com/opensquash/deontic-engine",
+  "license": "Apache-2.0",
+  "keywords": [
+    "policy-engine",
+    "policy-as-code",
+    "deontic-logic",
+    "ai-agents",
+    "mcp",
+    "acp",
+    "provenance",
+    "counterfactual",
+    "contrary-to-duty",
+    "zero-dependency",
+    "esm"
+  ],
+  "skills": [
+    "./.agents/skills/"
+  ]
+}

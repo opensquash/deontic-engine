@@ -4,7 +4,7 @@
 
 Runs anywhere JavaScript runs: **Node 22+**, **Bun**, **Deno**, and **edge Workers** — with zero runtime dependencies, zero network imports in core, and sub-millisecond in-process evaluation.
 
-> Part of the [opensquash](https://github.com/opensquash) open-source toolkit ([squash.tools/work](https://squash.tools/work)). Licensed under **Apache-2.0**.
+> Part of the [opensquash](https://github.com/opensquash) open-source toolkit (`v1.0.0`, **Apache-2.0**; showcase page at `squash.tools/work` pending DNS cutover).
 
 ---
 
@@ -109,7 +109,7 @@ const receipt = await createDecisionReceipt({
 - `deontic-engine` — Core evaluator, composer, `whatIf`, `shell-norm`, RFC 8785 JCS receipts, and `createEngine`.
 - `deontic-engine/pack` — Pure YAML 1.2 DSL compiler, embedded JSON Schema validator, linter, `INV-01..06`, `AUD-01..06`, and `checkPacks`.
 - `deontic-engine/probes` — Pure offline 4-primitive probe compiler & host-pinned fact ingestion (`compileProbes`, `ingestProbes`).
-- `deontic-engine/rdf` — W3C Rei/OWL Turtle serialization (`exportReiTurtle`).
+- `deontic-engine/rdf` — Policy graph Turtle export (`exportReiTurtle`).
 
 ---
 
@@ -135,6 +135,21 @@ deontic demo [--json]
 | **Bun 1.4+** | Pure ESM + WebCrypto | Native `bun dist/cli.js` |
 | **Deno 2+** | Pure ESM + WebCrypto | Pure exports supported |
 | **Edge Workers / Browser** | Pure ESM + WebCrypto | Embed core subpaths directly |
+
+---
+
+## Agent Host, Hook, MCP & ACP Portability
+
+`deontic-engine` separates its **pure ESM core** (`src/core/**` -> `dist/core/**`) from host adapters so any coding agent, extension, or ACP-compatible client can enforce identical deterministic rules:
+
+| Integration Surface | Entrypoint / Manifest | Notes |
+|---|---|---|
+| **Generic JSON / ACP Tool Gate** | `deontic serve hook --event generic --pack <path>` | Stdin/stdout JSON evaluation for Agent Client Protocol (ACP) bridges, OpenCode, Cursor, or custom runners |
+| **Lifecycle Hooks (Claude Code / Antigravity)** | `deontic serve hook --event PreToolUse\|PostToolUse\|Stop --pack <path> --state-dir <dir>` | Hash-chained (optional HMAC) state directory; fails closed on `Stop` until `CTD` remedial tools succeed |
+| **Model Context Protocol (MCP)** | `deontic serve mcp --packs-root packs [--stdio \| --http --host 127.0.0.1 --port 31346]` | Confined loopback HTTP (`Origin`/`Host` 403 allowlist) or stdio transport with `server.json` parity |
+| **Claude Code Plugin / Skill** | `.claude-plugin/{plugin.json,marketplace.json}` + `.agents/skills/deontic-engine/SKILL.md` | Exposes the canonical skill manifest for `/plugin` installs |
+| **Antigravity Host Adapter** | `adapters/antigravity/{plugin.json,hooks.json,mcp_config.json}` | Opt-in reference manifests (disabled by default; configure `--state-dir` before enabling) |
+| **Universal ESM Library** | `import { createEngine } from "deontic-engine"` | Embeds directly in Node 22+, Bun, Deno, browsers, and edge Workers with zero `node:*` imports |
 
 ---
 

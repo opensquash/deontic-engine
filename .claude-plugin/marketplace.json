@@ -1,0 +1,14 @@
+{
+  "name": "deontic-engine",
+  "owner": {
+    "name": "opensquash"
+  },
+  "description": "Zero-dependency TypeScript/ESM deterministic policy engine, counterfactual what-if recovery, provenance firewall, and stateful Contrary-to-Duty (CTD) hooks for AI agents.",
+  "plugins": [
+    {
+      "name": "deontic-engine",
+      "source": "./",
+      "description": "Deterministic policy evaluation, bounded counterfactual recovery (what-if), host-pinned provenance, shell normalization, RFC 8785 JCS receipts, and stateful CTD obligations."
+    }
+  ]
+}
