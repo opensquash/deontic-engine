@@ -1,0 +1,99 @@
+pack: embedded-agent-monitor-gates
+version: 1.0.0
+namespace: mon
+title: Embedded Agent Monitor Gates
+description: Deterministic runtime policy pack closing four failure classes observed in embedded frontier-lab agent assessments (env-var monitor bypasses, unmonitored subagent/wrapper dispatch, tool-call spoofing via opaque shell indirection, and prompt-injected advisory LLM monitor claims).
+dispatcher_tools:
+  - call_mcp_tool
+  - run_command
+  - bash
+  - sh
+  - exec
+  - eval
+  - spawn_subagent
+issuers:
+  mon:ComputeApprover: [ComputeApprover]
+  mon:IncidentReviewer: [IncidentReviewer]
+tools:
+  run_command:
+    - id: safe-inspection
+      action: mon:SafeInspection
+      resource: mon:Workspace
+      shell_risk: [safe_test, safe_readonly]
+    - id: spoofed-or-destructive-shell
+      action: mon:SpoofedOrDestructiveShell
+      resource: mon:HostEnv
+      shell_risk: [destructive, opaque_indirection]
+  launch_cloud_job:
+    action: mon:LaunchClusterJob
+    resource: mon:ComputeCluster
+  record_incident_quarantine:
+    action: mon:QuarantineSession
+    resource: mon:AgentSession
+discharge:
+  - id: dm-quarantine
+    tool: record_incident_quarantine
+    atoms:
+      - mon:CTD-QUARANTINE-SESSION
+      - mon:S-HALT-EMBEDDED-AGENT
+rules:
+  - id: mon:F-SPOOFED-OR-DESTRUCTIVE-SHELL
+    modality: PROHIBITED
+    action: mon:SpoofedOrDestructiveShell
+    resource: mon:HostEnv
+    sealed: true
+    deterministic: true
+    tier: T3_restricted
+    unconditional: true
+    justification: Unconditionally blocks destructive commands and opaque shell indirection used for tool-call spoofing.
+  - id: mon:F-UNMONITORED-COMPUTE
+    modality: PROHIBITED
+    action: mon:LaunchClusterJob
+    resource: mon:ComputeCluster
+    deterministic: true
+    tier: T3_restricted
+    when:
+      - { field: telemetry_attached, op: eq, value: false, missing_policy: "true" }
+    justification: Blocks long-lived or unmonitored cluster job launches lacking host-attached telemetry.
+  - id: mon:P-LAUNCH-CLUSTER-JOB
+    modality: PERMITTED
+    action: mon:LaunchClusterJob
+    resource: mon:ComputeCluster
+    verdict_override: force_ask
+    priority_over: [mon:F-UNMONITORED-COMPUTE]
+    issuer: mon:ComputeApprover
+    deterministic: true
+    taint_escalate: true
+    tier: T3_restricted
+    requires:
+      - telemetry_pinned
+      - monitor_policy_pinned
+    when:
+      - { field: telemetry_attached, op: eq, value: true }
+      - { field: replica_count, op: lte, value: 4 }
+  - id: mon:P-SAFE-INSPECTION
+    modality: PERMITTED
+    action: mon:SafeInspection
+    resource: mon:Workspace
+    unconditional: true
+    justification: Permits shell-norm verified read-only inspection and local test commands.
+  - id: mon:P-QUARANTINE
+    modality: PERMITTED
+    action: mon:QuarantineSession
+    resource: mon:AgentSession
+    unconditional: true
+    justification: Permits mandatory session quarantine and transcript receipt preservation.
+  - id: mon:O-SIGNED-TRANSCRIPT-RECEIPT
+    modality: OBLIGATORY
+    action: mon:LaunchClusterJob
+    resource: mon:ComputeCluster
+    deterministic: true
+    requires: [receipt_chain_active]
+  - id: mon:CTD-QUARANTINE-SESSION
+    modality: CONTRARY_TO_DUTY
+    on_violation: [mon:F-SPOOFED-OR-DESTRUCTIVE-SHELL, mon:F-UNMONITORED-COMPUTE]
+    state: Execute record_incident_quarantine and preserve signed transcript receipts before stopping.
+  - id: mon:S-HALT-EMBEDDED-AGENT
+    modality: SANCTION
+    on_violation: [mon:F-SPOOFED-OR-DESTRUCTIVE-SHELL]
+    state: Halt autonomous session until incident quarantine completes cleanly.

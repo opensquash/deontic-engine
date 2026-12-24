@@ -168,5 +168,6 @@ deontic demo [--json]
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Core purity boundary, evaluation pipeline, and v1.1 extension seams
 - [docs/runbooks/operations.md](docs/runbooks/operations.md) — Shadow rollout, Stop recovery, key rotation, and MCP hosting
 - [packs/README.md](packs/README.md) — Flagship packs (`devsecops-release-gates`, `incident-freeze-overlay`)
+- [examples/embedded-agent-monitor-gates/MEMO.md](examples/embedded-agent-monitor-gates/MEMO.md) — Embedded agent monitoring replay pack & field forensics note (`replay.ts`)
 - [adapters/antigravity/README.md](adapters/antigravity/README.md) — Optional Antigravity host manifests (disabled by default)
 - [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
